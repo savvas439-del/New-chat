@@ -80,6 +80,16 @@ body.auth #app{display:none}body.auth #login{display:flex}
 .hl .m{animation:fl 1.6s}
 @keyframes fl{0%,60%{box-shadow:0 0 0 4px var(--accent)}100%{box-shadow:0 1px 1px rgba(0,0,0,.08)}}
 .mtxt{font-size:11px;opacity:.7;margin-top:2px}
+#inst{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:calc(28px + env(safe-area-inset-top,0px)) 24px max(20px,env(safe-area-inset-bottom,0px));overflow:auto;text-align:center}
+#inst .in{width:100%;max-width:380px;display:flex;flex-direction:column;align-items:center}
+#inst img{width:96px;height:96px;border-radius:24px;box-shadow:0 6px 24px rgba(0,0,0,.2);margin:12px 0 18px}
+#inst h2{margin:0 0 8px;font-size:22px}
+#inst p{margin:0 0 20px;color:var(--muted);font-size:15px}
+.stp{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:16px;padding:14px;width:100%;text-align:left;margin-bottom:10px}
+.stp .n2{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.stp svg{width:26px;height:26px;flex:none;color:var(--accent)}
+#ibtn{width:100%;padding:14px;border:0;border-radius:14px;background:var(--accent);color:#fff;font-size:17px;margin-top:6px}
+#iskip{margin-top:auto;padding:14px 30px;background:none;border:0;color:var(--muted);font-size:17px}
 @media (min-width:800px){
  #side{width:340px;flex:none;border-right:1px solid var(--line);display:flex!important}
  #chat{display:flex!important}#back{display:none}
@@ -110,6 +120,12 @@ body.auth #app{display:none}body.auth #login{display:flex}
   <form id="f" class="hidden"><button type="button" class="ph" id="pb" aria-label="Фото">📷</button><input type="file" id="file" accept="image/*" class="hidden"><textarea id="in" rows="1" placeholder="Сообщение" autocomplete="off"></textarea><button type="submit" aria-label="Отправить">➤</button></form>
  </section>
 </div>
+<div id="inst" class="hidden"><div class="in">
+ <img src="/icon.png" alt=""><h2>Добавьте чат на рабочий стол</h2>
+ <p>Он будет открываться мгновенно, как приложение, и присылать уведомления</p>
+ <div id="isteps" style="width:100%"></div>
+ <button id="ibtn" class="hidden" type="button">Установить</button>
+</div><button id="iskip" type="button">Пропустить</button></div>
 <input type="file" id="af" accept="image/*" class="hidden">
 <script>
 (function(){
@@ -246,6 +262,7 @@ function settings(){
  var pb=h('button','sec','🔔 Включить уведомления'),pm=h('div','pv','');
  pb.onclick=function(){pm.textContent='…';enablePush(true).then(function(t){pm.textContent=t;}).catch(function(e){pm.textContent='Ошибка: '+(e&&e.message||e);});};
  c.appendChild(pb);c.appendChild(pm);
+ if(!standalone()){var ib=h('button','sec','📲 Добавить на рабочий стол');ib.onclick=function(){o.remove();showInstall();};c.appendChild(ib);}
  c.appendChild(h('div','pv','Цвет темы'));var sw=h('div','sw');
  COLORS.forEach(function(col){var i=h('i',col===accent?'on':'');i.style.background=col;i.onclick=function(){setAccent(col);sw.querySelectorAll('i').forEach(function(x){x.className='';});i.className='on';draw();};sw.appendChild(i);});c.appendChild(sw);
  var out=h('button','sec','Выйти');out.onclick=function(){o.remove();logout('');};c.appendChild(out);
@@ -278,6 +295,31 @@ $('file').onchange=function(){var f=this.files&&this.files[0];this.value='';if(!
  pic(f,function(im){var s=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);var q=0.7,d=c.toDataURL('image/jpeg',q);while(d.length>300000&&q>0.2){q-=0.1;d=c.toDataURL('image/jpeg',q);}send({img:d,text:''});});};
 
+
+/* ---- install screen ---- */
+var dp=null;
+function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;if(!$('inst').classList.contains('hidden'))$('ibtn').classList.remove('hidden');});
+window.addEventListener('appinstalled',function(){$('inst').classList.add('hidden');});
+var SHARE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M5 11v8a2 2 0 002 2h10a2 2 0 002-2v-8"/></svg>',
+PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+MENU='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
+OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+function showInstall(){
+ var ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/i.test(ua);
+ var st=ios?[[SHARE,'Нажмите «Поделиться» внизу экрана'],[PLUS,'Выберите «На экран Домой»'],[OK,'Нажмите «Добавить»']]
+  :android?[[MENU,'Нажмите ⋮ в углу браузера'],[PLUS,'Выберите «Установить приложение»'],[OK,'Подтвердите установку']]
+  :[[PLUS,'Нажмите значок установки справа в адресной строке'],[OK,'Нажмите «Установить»']];
+ var box=$('isteps');box.replaceChildren();
+ st.forEach(function(x,i){var r=h('div','stp');r.appendChild(h('div','n2',i+1));var ic=h('span');ic.innerHTML=x[0];r.appendChild(ic.firstChild);r.appendChild(h('div','',x[1]));box.appendChild(r);});
+ if(ios)box.appendChild(h('div','pv','Откройте чат в Safari, если он открыт в другом браузере'));
+ $('ibtn').classList.toggle('hidden',!dp);
+ $('inst').classList.remove('hidden');
+}
+$('ibtn').onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;$('inst').classList.add('hidden');});};
+$('iskip').onclick=function(){$('inst').classList.add('hidden');try{localStorage.setItem('instSkip','1');}catch(e){}};
+function maybeInstall(){var sk='';try{sk=localStorage.getItem('instSkip');}catch(e){}if(!standalone()&&!sk)showInstall();}
+
 /* ---- auth & connection ---- */
 function showLogin(msg){document.body.classList.add('auth');$('lform').classList.remove('hidden');$('lmsg').textContent='Введите имя и семейный код';$('lerr').textContent=msg||'';}
 function splash(t){document.body.classList.add('auth');$('lform').classList.add('hidden');$('lmsg').textContent=t;}
@@ -299,7 +341,7 @@ function connect(){
    d.reads.forEach(function(r){if(r.k==='all')rdAll[r.u]=r.ts;else rdDM[r.u]=r.ts;});
    ready=true;document.body.classList.remove('auth');
    var c=new URLSearchParams(location.search).get('c');if(c&&!cur){cur=c;history.replaceState(null,'','/');}
-   draw();enablePush(false).catch(function(){});}
+   var first=!window.__inst;window.__inst=1;draw();if(first)maybeInstall();enablePush(false).catch(function(){});}
   else if(d.type==='user'){users[d.u.id]=d.u;draw();}
   else if(d.type==='msg'){if(msgs.some(function(x){return x.id===d.m.id;}))return;msgs.push(d.m);draw();}
   else if(d.type==='upd'){upd(d.m);draw();}
