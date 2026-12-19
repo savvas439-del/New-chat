@@ -1,8 +1,8 @@
 {
   "name": "family-chat",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
   "engines": { "node": ">=18" },
-  "dependencies": { "express": "^4.19.2", "pg": "^8.11.5", "ws": "^8.17.0" }
+  "dependencies": { "express": "^4.19.2", "pg": "^8.11.5", "web-push": "^3.6.7", "ws": "^8.17.0" }
 }
