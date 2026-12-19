@@ -90,6 +90,32 @@ body.auth #app{display:none}body.auth #login{display:flex}
 .stp svg{width:26px;height:26px;flex:none;color:var(--accent)}
 #ibtn{width:100%;padding:14px;border:0;border-radius:14px;background:var(--accent);color:#fff;font-size:17px;margin-top:6px}
 #iskip{margin-top:auto;padding:14px 30px;background:none;border:0;color:var(--muted);font-size:17px}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.88)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes popc{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+@keyframes slin{from{transform:translateX(34%);opacity:0}to{transform:none;opacity:1}}
+@keyframes slback{from{transform:translateX(-14%);opacity:0}to{transform:none;opacity:1}}
+@keyframes rpop{0%{transform:scale(.5)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes pls{0%{transform:scale(1)}40%{transform:scale(.8) rotate(-12deg)}100%{transform:scale(1)}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.mw.pop{animation:pop .24s cubic-bezier(.2,.9,.3,1.2)}
+.mw.pop.me{transform-origin:100% 100%}.mw.pop:not(.me){transform-origin:0 100%}
+.rxp .rx{animation:rpop .35s cubic-bezier(.3,1.4,.5,1)}
+form button[type=submit].pulse{animation:pls .3s ease-out}
+.ov{animation:fadein .18s ease-out}
+.ov .card{animation:popc .24s cubic-bezier(.2,1.2,.4,1)}
+#lb img,.ov>img{animation:popc .22s ease-out}
+.eb{transition:transform .12s}.eb:active{transform:scale(1.5)}
+.row{transition:background .15s,transform .12s}.row:active{transform:scale(.985)}
+.m{transition:filter .12s}.m:active{filter:brightness(.94)}
+.ib,.hb,.sec,#ibtn,#iskip,.go{transition:transform .12s,opacity .12s}.ib:active,.sec:active,#ibtn:active,.go:active{transform:scale(.95)}
+#login .card,#inst .in{animation:up .4s ease-out}
+#net{animation:fadein .2s}
+@media (max-width:799px){
+ body.inchat #chat{animation:slin .26s cubic-bezier(.2,.8,.3,1)}
+ body:not(.inchat) #side{animation:slback .26s cubic-bezier(.2,.8,.3,1)}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (min-width:800px){
  #side{width:340px;flex:none;border-right:1px solid var(--line);display:flex!important}
  #chat{display:flex!important}#back{display:none}
@@ -133,7 +159,7 @@ var $=function(i){return document.getElementById(i)};
 function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
 var COLORS=['#2f7d5b','#2b6cdf','#7c4dcc','#d6456b','#d9731f'],EMO=['❤️','👍','😂','😮','😢','🙏'];
 var ws=null,me=0,users={},msgs=[],cur=null,seen={},token='',ready=false,accent=COLORS[0];
-var rdAll={},rdDM={},lastRead={},editId=null,sq='',sres=null,sT=null,hl=null,cT=null;
+var shown={},rxSig={},rdAll={},rdDM={},lastRead={},editId=null,sq='',sres=null,sT=null,hl=null,cT=null;
 var form=$('f'),input=$('in');
 try{token=localStorage.getItem('tok')||'';seen=JSON.parse(localStorage.getItem('seen')||'{}');accent=localStorage.getItem('accent')||accent;}catch(e){}
 function setAccent(c){accent=c;document.documentElement.style.setProperty('--accent',c);document.querySelector('meta[name=theme-color]').content=c;try{localStorage.setItem('accent',c);}catch(e){}}
@@ -194,25 +220,27 @@ function renderChat(){
  if(!cur){$('ct').textContent='';$('cav').replaceChildren();form.classList.add('hidden');$('ebar').classList.add('hidden');box.replaceChildren(h('div','s','Выберите чат слева'));box.dataset.k='';return;}
  $('ct').textContent=cur==='all'?'Общий чат':nm(cur);
  $('cav').replaceChildren(cur==='all'?groupAv(36):avatar(cur,36));form.classList.remove('hidden');
- var near=box.scrollHeight-box.scrollTop-box.clientHeight<160||box.dataset.k!==cur;
+ var wasSame=box.dataset.k===cur,hasNew=false;
+ var near=box.scrollHeight-box.scrollTop-box.clientHeight<160||!wasSame;
  var list=msgs.filter(function(m){return ck(m)===cur;}),nodes=[];
  list.forEach(function(m){
-  var w=h('div','mw'+(m.f===me?' me':'')+(hl===m.id?' hl':''));w.dataset.id=m.id;
+  var isNew=wasSame&&!shown[m.id];shown[m.id]=1;if(isNew)hasNew=true;
+  var w=h('div','mw'+(m.f===me?' me':'')+(hl===m.id?' hl':'')+(isNew?' pop':''));w.dataset.id=m.id;
   if(cur==='all'&&m.f!==me)w.appendChild(avatar(m.f,30));
   var el=h('div','m');
   if(cur==='all'&&m.f!==me)el.appendChild(h('div','n',nm(m.f)));
   if(m.img&&/^data:image\//.test(m.img)){var im=document.createElement('img');im.src=m.img;im.onload=function(){if(near)box.scrollTop=box.scrollHeight;};im.onclick=function(e){e.stopPropagation();lightbox(m.img);};el.appendChild(im);}
   else if(m.hi)el.appendChild(h('div','','📷 Фото'));
   if(m.text)el.appendChild(h('div','',m.text));
-  var rk=Object.keys(m.rx||{});
-  if(rk.length){var rr=h('div','rxs');rk.forEach(function(e){var a=m.rx[e];var b=h('button','rx'+(a.indexOf(me)>-1?' me':''),e+' '+a.length);b.onclick=function(ev){ev.stopPropagation();wsend({type:'react',id:m.id,e:e});};rr.appendChild(b);});el.appendChild(rr);}
+  var rk=Object.keys(m.rx||{});if(!rk.length)rxSig[m.id]='{}';
+  if(rk.length){var sig=JSON.stringify(m.rx),chg=wasSame&&rxSig[m.id]!==undefined&&rxSig[m.id]!==sig;rxSig[m.id]=sig;var rr=h('div','rxs'+(chg?' rxp':''));rk.forEach(function(e){var a=m.rx[e];var b=h('button','rx'+(a.indexOf(me)>-1?' me':''),e+' '+a.length);b.onclick=function(ev){ev.stopPropagation();wsend({type:'react',id:m.id,e:e});};rr.appendChild(b);});el.appendChild(rr);}
   var t=h('div','t',(m.ed?'изм. ':'')+hm(m.ts));var tk=tick(m);if(tk)t.appendChild(tk);el.appendChild(t);
   el.onclick=function(){sheet(m);};w.appendChild(el);nodes.push(w);
  });
  if(!nodes.length)nodes.push(h('div','s','Пока пусто. Напишите первым!'));
  box.replaceChildren.apply(box,nodes);box.dataset.k=cur;
  if(hl){var t=box.querySelector('[data-id="'+hl+'"]');if(t){t.scrollIntoView({block:'center'});}hl=null;}
- else if(near)box.scrollTop=box.scrollHeight;
+ else if(near){if(wasSame&&hasNew)box.scrollTo({top:box.scrollHeight,behavior:'smooth'});else box.scrollTop=box.scrollHeight;}
  if(list.length&&!document.hidden){var lt=list[list.length-1].ts;seen[cur]=lt;saveSeen();if((lastRead[cur]||0)<lt&&wsend({type:'read',k:cur,ts:lt}))lastRead[cur]=lt;}
 }
 function draw(){
@@ -285,7 +313,7 @@ $('q').addEventListener('input',function(){
 
 /* ---- send ---- */
 function send(d){if(!cur)return;d.to=cur==='all'?null:Number(cur);if(!wsend(d))alert('Нет связи, попробуйте ещё раз.');}
-form.addEventListener('submit',function(e){e.preventDefault();var v=input.value.trim();if(!v)return;
+form.addEventListener('submit',function(e){e.preventDefault();var v=input.value.trim();if(!v)return;var sb=form.querySelector('button[type=submit]');sb.classList.remove('pulse');void sb.offsetWidth;sb.classList.add('pulse');
  if(editId){wsend({type:'edit',id:editId,text:v});stopEdit();input.value='';input.style.height='auto';return;}
  input.value='';input.style.height='auto';send({text:v});input.focus();});
 input.addEventListener('input',function(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,120)+'px';});
