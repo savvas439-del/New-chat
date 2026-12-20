@@ -55,13 +55,20 @@ app.post('/api/push', async (req, res) => {
 
 async function notify(m, senderName) {
   try {
-    let targets;
-    if (m.t === null) targets = (await pool.query('select id from users where id<>$1', [m.f])).rows.map(r => r.id);
-    else targets = [m.t];
+    let targets, payload;
     const body = m.text ? m.text.slice(0, 120) : '📷 Фото';
-    const payload = JSON.stringify(m.t === null
-      ? { title: 'Общий чат', body: senderName + ': ' + body, k: 'all' }
-      : { title: senderName, body, k: String(m.f) });
+    if (m.g) {
+      const g = (await pool.query('select name, members from groups where id=$1', [m.g])).rows[0];
+      if (!g) return;
+      targets = g.members.filter(i => i !== m.f);
+      payload = JSON.stringify({ title: g.name, body: senderName + ': ' + body, k: 'g' + m.g });
+    } else if (m.t === null) {
+      targets = (await pool.query('select id from users where id<>$1', [m.f])).rows.map(r => r.id);
+      payload = JSON.stringify({ title: 'Общий чат', body: senderName + ': ' + body, k: 'all' });
+    } else {
+      targets = [m.t];
+      payload = JSON.stringify({ title: senderName, body, k: String(m.f) });
+    }
     for (const uid of targets) {
       let online = false;
       for (const [ws, id] of clients) if (id === uid && ws.readyState === 1 && ws.vis) online = true;
@@ -76,6 +83,12 @@ async function notify(m, senderName) {
   } catch (e) { console.error('notify', e.message); }
 }
 
+async function members(gid) { const r = await pool.query('select members from groups where id=$1', [gid]); return r.rows[0] ? r.rows[0].members : []; }
+async function canSee(row, uid) { if (row.gid) return (await members(row.gid)).includes(uid); return row.to_id === null || row.from_id === uid || row.to_id === uid; }
+async function aud(row) { if (row.gid) { const ms = await members(row.gid); return id => ms.includes(id); } return id => row.to_id === null || id === row.from_id || id === row.to_id; }
+function sendTo(uid, obj) { const s = JSON.stringify(obj); for (const [ws, id] of clients) if (id === uid && ws.readyState === 1) ws.send(s); }
+const VIS = `((to_id is null and gid is null) or from_id=$1 or to_id=$1 or gid in (select id from groups where $1=any(members)))`;
+
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server, maxPayload: 600 * 1024 });
 
@@ -89,10 +102,14 @@ wss.on('connection', async (ws, req) => {
     ws.on('close', () => clients.delete(ws));
     const users = (await pool.query('select id, name, avatar from users order by id')).rows;
     const msgs = (await pool.query(
-      `select * from (select id, from_id f, to_id t, text, img, ts, rx, ed from messages
-        where to_id is null or from_id=$1 or to_id=$1 order by ts desc limit 300) x order by ts`, [u.id])).rows;
-    const reads = (await pool.query(`select user_id u, chat k, ts from reads where user_id<>$1 and (chat='all' or chat=$2)`, [u.id, String(u.id)])).rows;
-    ws.send(JSON.stringify({ type: 'init', me: u.id, users, msgs, reads }));
+      `select * from (select id, from_id f, to_id t, gid g, text, img, ts, rx, ed from messages
+        where ${VIS} order by ts desc limit 400) x order by ts`, [u.id])).rows;
+    const reads = (await pool.query(`select user_id u, chat k, ts from reads where user_id<>$1 and (chat='all' or chat=$2 or chat in (select 'g'||id::text from groups where $1=any(members)))`, [u.id, String(u.id)])).rows;
+    const groups = (await pool.query('select id, name, owner, members from groups where $1=any(members) order by id', [u.id])).rows;
+    const pins = (await pool.query('select chat from pins where user_id=$1', [u.id])).rows.map(r => r.chat);
+    const clr = {};
+    (await pool.query('select chat, ts from cleared where user_id=$1', [u.id])).rows.forEach(r => { clr[r.chat] = r.ts; });
+    ws.send(JSON.stringify({ type: 'init', me: u.id, users, msgs, reads, groups, pins, clr }));
 
     ws.on('message', async raw => {
       try {
@@ -106,22 +123,57 @@ wss.on('connection', async (ws, req) => {
         }
         if (d.type === 'read') {
           const k = String(d.k), ts = Number(d.ts);
-          if (!(k === 'all' || /^\d+$/.test(k)) || !ts) return;
+          if (!(k === 'all' || /^g?\d+$/.test(k)) || !ts) return;
           await pool.query('insert into reads(user_id,chat,ts) values($1,$2,$3) on conflict(user_id,chat) do update set ts=greatest(reads.ts,excluded.ts)', [u.id, k, ts]);
-          return broadcast({ type: 'read', u: u.id, k, ts }, id => id !== u.id && (k === 'all' || id === Number(k)));
+          let allow;
+          if (k === 'all') allow = id => id !== u.id;
+          else if (k[0] === 'g') { const ms = await members(Number(k.slice(1))); if (!ms.includes(u.id)) return; allow = id => id !== u.id && ms.includes(id); }
+          else allow = id => id === Number(k);
+          return broadcast({ type: 'read', u: u.id, k, ts }, allow);
         }
         if (d.type === 'search') {
           const q = String(d.q || '').slice(0, 60).replace(/[\\%_]/g, '\\$&');
           if (!q.trim()) return;
           const rows = (await pool.query(
-            `select id, from_id f, to_id t, text, ts from messages where text ilike $2 and (to_id is null or from_id=$1 or to_id=$1) order by ts desc limit 40`,
+            `select id, from_id f, to_id t, gid g, text, ts from messages where text ilike $2 and ${VIS} order by ts desc limit 40`,
             [u.id, '%' + q + '%'])).rows;
           return ws.send(JSON.stringify({ type: 'sres', q: String(d.q).slice(0, 60), rows }));
         }
+        if (d.type === 'pin') {
+          const k = String(d.k);
+          if (!/^(all|g?\d+)$/.test(k)) return;
+          if (d.v) await pool.query('insert into pins(user_id,chat) values($1,$2) on conflict do nothing', [u.id, k]);
+          else await pool.query('delete from pins where user_id=$1 and chat=$2', [u.id, k]);
+          const list = (await pool.query('select chat from pins where user_id=$1', [u.id])).rows.map(r => r.chat);
+          return sendTo(u.id, { type: 'pins', list });
+        }
+        if (d.type === 'clear') {
+          const k = String(d.k);
+          if (!/^(all|g?\d+)$/.test(k)) return;
+          const ts = Date.now();
+          await pool.query('insert into cleared(user_id,chat,ts) values($1,$2,$3) on conflict(user_id,chat) do update set ts=excluded.ts', [u.id, k, ts]);
+          await pool.query('delete from pins where user_id=$1 and chat=$2', [u.id, k]);
+          return sendTo(u.id, { type: 'clr', k, ts });
+        }
+        if (d.type === 'mkgroup') {
+          const name = String(d.name || '').trim().slice(0, 40);
+          const ids = Array.isArray(d.members) ? d.members.map(Number).filter(Number.isInteger) : [];
+          if (!name) return;
+          const ok = (await pool.query('select id from users where id = any($1::int[])', [ids])).rows.map(r => r.id);
+          const ms = Array.from(new Set([u.id, ...ok]));
+          const g = (await pool.query('insert into groups(name, owner, members) values($1,$2,$3) returning id, name, owner, members', [name, u.id, ms])).rows[0];
+          return broadcast({ type: 'group', g }, id => ms.includes(id));
+        }
+        if (d.type === 'leave') {
+          const g = (await pool.query('update groups set members=array_remove(members,$1) where id=$2 and $1=any(members) returning id, name, owner, members', [u.id, Number(d.gid)])).rows[0];
+          if (!g) return;
+          sendTo(u.id, { type: 'gone', gid: g.id });
+          return broadcast({ type: 'group', g }, id => g.members.includes(id));
+        }
         if (d.type === 'react' || d.type === 'edit' || d.type === 'del') {
-          const row = (await pool.query('select id, from_id, to_id, text, rx from messages where id=$1', [Number(d.id)])).rows[0];
-          if (!row || !(row.to_id === null || row.from_id === u.id || row.to_id === u.id)) return;
-          const aud = id => row.to_id === null || id === row.from_id || id === row.to_id;
+          const row = (await pool.query('select id, from_id, to_id, gid, text, rx from messages where id=$1', [Number(d.id)])).rows[0];
+          if (!row || !(await canSee(row, u.id))) return;
+          const au = await aud(row);
           if (d.type === 'react') {
             if (!EMO.includes(d.e)) return;
             const rx = row.rx || {}, arr = rx[d.e] || [];
@@ -129,27 +181,30 @@ wss.on('connection', async (ws, req) => {
             if (i >= 0) arr.splice(i, 1); else arr.push(u.id);
             if (arr.length) rx[d.e] = arr; else delete rx[d.e];
             await pool.query('update messages set rx=$1 where id=$2', [JSON.stringify(rx), row.id]);
-            return broadcast({ type: 'upd', m: { id: row.id, rx } }, aud);
+            return broadcast({ type: 'upd', m: { id: row.id, rx } }, au);
           }
           if (row.from_id !== u.id) return;
           if (d.type === 'del') {
             await pool.query('delete from messages where id=$1', [row.id]);
-            return broadcast({ type: 'del', id: row.id }, aud);
+            return broadcast({ type: 'del', id: row.id }, au);
           }
           const text = String(d.text || '').trim().slice(0, 2000);
           if (!text || !row.text) return;
           await pool.query('update messages set text=$1, ed=true where id=$2', [text, row.id]);
-          return broadcast({ type: 'upd', m: { id: row.id, text, ed: true } }, aud);
+          return broadcast({ type: 'upd', m: { id: row.id, text, ed: true } }, au);
         }
         const text = String(d.text || '').slice(0, 2000);
         const img = typeof d.img === 'string' && d.img.startsWith('data:image/') && d.img.length < 450000 ? d.img : null;
-        const to = d.to === null || d.to === undefined ? null : Number(d.to);
+        const g = d.g ? Number(d.g) : null;
+        const to = g || d.to === null || d.to === undefined ? null : Number(d.to);
         if (!text && !img) return;
+        let gm = null;
+        if (g) { gm = await members(g); if (!gm.includes(u.id)) return; }
         if (to !== null && !(await pool.query('select 1 from users where id=$1', [to])).rows.length) return;
         const ts = Date.now();
-        const r = await pool.query('insert into messages(from_id,to_id,text,img,ts) values($1,$2,$3,$4,$5) returning id', [u.id, to, text, img, ts]);
-        const m = { id: r.rows[0].id, f: u.id, t: to, text, img, ts, rx: {}, ed: false };
-        broadcast({ type: 'msg', m }, id => to === null || id === u.id || id === to);
+        const r = await pool.query('insert into messages(from_id,to_id,gid,text,img,ts) values($1,$2,$3,$4,$5,$6) returning id', [u.id, to, g, text, img, ts]);
+        const m = { id: r.rows[0].id, f: u.id, t: to, g, text, img, ts, rx: {}, ed: false };
+        broadcast({ type: 'msg', m }, id => g ? gm.includes(id) : (to === null || id === u.id || id === to));
         notify(m, u.name);
       } catch (e) { console.error(e); }
     });
@@ -169,6 +224,10 @@ setInterval(() => {
     alter table messages add column if not exists ed boolean default false;
     create table if not exists reads(user_id int not null, chat text not null, ts bigint not null, primary key(user_id, chat));
     create table if not exists push_subs(endpoint text primary key, user_id int not null, sub text not null);
+    alter table messages add column if not exists gid int;
+    create table if not exists groups(id serial primary key, name text not null, owner int not null, members int[] not null);
+    create table if not exists pins(user_id int not null, chat text not null, primary key(user_id, chat));
+    create table if not exists cleared(user_id int not null, chat text not null, ts bigint not null, primary key(user_id, chat));
     create table if not exists kv(k text primary key, v text not null);`);
   let r = await pool.query("select v from kv where k='vapid'"), keys;
   if (r.rows.length) keys = JSON.parse(r.rows[0].v);
