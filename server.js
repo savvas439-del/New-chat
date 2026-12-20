@@ -55,6 +55,7 @@ app.post('/api/push', async (req, res) => {
 
 async function notify(m, senderName) {
   try {
+    if (!m.g && m.t === m.f) return;
     let targets, payload;
     const body = m.text ? m.text.slice(0, 120) : '📷 Фото';
     if (m.g) {
@@ -120,6 +121,15 @@ wss.on('connection', async (ws, req) => {
           if (!a) return;
           await pool.query('update users set avatar=$1 where id=$2', [a, u.id]);
           return broadcast({ type: 'user', u: { id: u.id, name: u.name, avatar: a } });
+        }
+        if (d.type === 'rename') {
+          const name = String(d.name || '').trim().slice(0, 30);
+          if (!name) return;
+          if ((await pool.query('select 1 from users where lower(name)=lower($1) and id<>$2', [name, u.id])).rows.length) return;
+          await pool.query('update users set name=$1 where id=$2', [name, u.id]);
+          u.name = name;
+          const av = (await pool.query('select avatar from users where id=$1', [u.id])).rows[0].avatar;
+          return broadcast({ type: 'user', u: { id: u.id, name, avatar: av } });
         }
         if (d.type === 'read') {
           const k = String(d.k), ts = Number(d.ts);
