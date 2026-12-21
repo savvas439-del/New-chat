@@ -19,7 +19,7 @@ app.get('/health', (q, r) => r.send('ok'));
 app.get('/icon.png', (q, r) => r.type('png').set('Cache-Control', 'public,max-age=86400').send(ICON));
 app.get('/api/vapid', (q, r) => r.json({ key: VAPID_PUBLIC }));
 app.get('/manifest.json', (q, r) => r.type('application/manifest+json').send(JSON.stringify({
-  name: 'Семейный чат', short_name: 'Чат', start_url: '/', display: 'standalone',
+  name: 'Фамиграм', short_name: 'Фамиграм', start_url: '/', display: 'standalone',
   background_color: '#101214', theme_color: '#2f7d5b',
   icons: [{ src: '/icon.png', sizes: '192x192', type: 'image/png' }, { src: '/icon.png', sizes: '512x512', type: 'image/png', purpose: 'any' }]
 })));
@@ -29,17 +29,43 @@ function broadcast(obj, allow) {
   for (const [ws, id] of clients) if (ws.readyState === 1 && (!allow || allow(id))) ws.send(s);
 }
 
+const hidden = new Set();
+async function pubUser(id) { return (await pool.query('select id, name, avatar, bio from users where id=$1', [id])).rows[0]; }
+async function getCode() { const r = await pool.query("select v from kv where k='code'"); return r.rows.length ? r.rows[0].v : CODE; }
+async function pushAdmin() {
+  const rows = (await pool.query('select id, banned, muted, admin from users')).rows, flags = {};
+  rows.forEach(x => { flags[x.id] = { ban: x.banned, mu: x.muted, adm: x.admin }; });
+  const s = JSON.stringify({ type: 'adm', flags });
+  for (const [ws] of clients) if (ws.isAdmin && ws.readyState === 1) ws.send(s);
+}
+
 app.post('/api/login', async (req, res) => {
   try {
     const name = String(req.body.name || '').trim().slice(0, 30), code = String(req.body.code || '');
-    if (!name || !CODE || code !== CODE) return res.status(401).json({ error: 'Неверное имя или код' });
-    let r = await pool.query('select id, token from users where lower(name)=lower($1)', [name]);
+    const cur = await getCode();
+    if (!name || !cur || code !== cur) return res.status(401).json({ error: 'Неверное имя или код' });
+    let r = await pool.query('select id, token, banned from users where lower(name)=lower($1)', [name]);
+    if (r.rows.length && r.rows[0].banned) return res.status(403).json({ error: 'Вы заблокированы администратором' });
     if (!r.rows.length) {
-      r = await pool.query('insert into users(name, token) values($1,$2) returning id, token', [name, crypto.randomBytes(24).toString('hex')]);
-      broadcast({ type: 'user', u: { id: r.rows[0].id, name, avatar: null } });
+      const first = !(await pool.query('select 1 from users where admin')).rows.length;
+      r = await pool.query('insert into users(name, token, admin) values($1,$2,$3) returning id, token', [name, crypto.randomBytes(24).toString('hex'), first]);
+      broadcast({ type: 'user', u: { id: r.rows[0].id, name, avatar: null, bio: '' } });
+      pushAdmin();
     }
     res.json({ token: r.rows[0].token });
   } catch (e) { console.error(e); res.status(500).json({ error: 'Ошибка сервера' }); }
+});
+
+app.get('/api/story/:id', async (req, res) => {
+  try {
+    const u = (await pool.query('select id from users where token=$1 and not banned', [String(req.query.t || '')])).rows[0];
+    if (!u) return res.status(401).end();
+    const s = (await pool.query('select img from stories where id=$1', [Number(req.params.id)])).rows[0];
+    if (!s) return res.status(404).end();
+    const m = /^data:(image\/[a-z+]+);base64,(.*)$/.exec(s.img);
+    if (!m) return res.status(404).end();
+    res.type(m[1]).set('Cache-Control', 'private,max-age=86400').send(Buffer.from(m[2], 'base64'));
+  } catch (e) { res.status(500).end(); }
 });
 
 app.post('/api/push', async (req, res) => {
@@ -70,7 +96,9 @@ async function notify(m, senderName) {
       targets = [m.t];
       payload = JSON.stringify({ title: senderName, body, k: String(m.f) });
     }
+    const pk = JSON.parse(payload).k;
     for (const uid of targets) {
+      if ((await pool.query('select 1 from mutes where user_id=$1 and chat=$2', [uid, pk])).rows.length) continue;
       let online = false;
       for (const [ws, id] of clients) if (id === uid && ws.readyState === 1 && ws.vis) online = true;
       if (online) continue;
@@ -85,7 +113,7 @@ async function notify(m, senderName) {
 }
 
 function pushOnline() {
-  const ids = Array.from(new Set(Array.from(clients.entries()).filter(([w]) => w.readyState === 1).map(([, id]) => id)));
+  const ids = Array.from(new Set(Array.from(clients.entries()).filter(([w, id]) => w.readyState === 1 && !hidden.has(id)).map(([, id]) => id)));
   broadcast({ type: 'online', ids });
 }
 async function members(gid) { const r = await pool.query('select members from groups where id=$1', [gid]); return r.rows[0] ? r.rows[0].members : []; }
@@ -100,12 +128,13 @@ const wss = new WebSocketServer({ server, maxPayload: 600 * 1024 });
 wss.on('connection', async (ws, req) => {
   try {
     const token = new URL(req.url, 'http://x').searchParams.get('t') || '';
-    const u = (await pool.query('select id, name from users where token=$1', [token])).rows[0];
+    const u = (await pool.query('select id, name, banned, admin, hide_online from users where token=$1', [token])).rows[0];
     if (!u) return ws.close(4001);
-    clients.set(ws, u.id); ws.alive = true; ws.vis = true;
+    if (u.banned) return ws.close(4003);
+    clients.set(ws, u.id); ws.alive = true; ws.vis = true; ws.isAdmin = !!u.admin;
     ws.on('pong', () => { ws.alive = true; });
     ws.on('close', () => { clients.delete(ws); setTimeout(pushOnline, 300); });
-    const users = (await pool.query('select id, name, avatar from users order by id')).rows;
+    const users = (await pool.query('select id, name, avatar, bio from users order by id')).rows;
     const msgs = (await pool.query(
       `select * from (select id, from_id f, to_id t, gid g, text, img, ts, rx, ed, re, fw, pinned from messages
         where ${VIS} order by ts desc limit 400) x order by ts`, [u.id])).rows;
@@ -114,8 +143,11 @@ wss.on('connection', async (ws, req) => {
     const pins = (await pool.query('select chat from pins where user_id=$1', [u.id])).rows.map(r => r.chat);
     const clr = {};
     (await pool.query('select chat, ts from cleared where user_id=$1', [u.id])).rows.forEach(r => { clr[r.chat] = r.ts; });
-    ws.send(JSON.stringify({ type: 'init', me: u.id, users, msgs, reads, groups, pins, clr }));
+    const mutes = (await pool.query('select chat from mutes where user_id=$1', [u.id])).rows.map(r => r.chat);
+    const stories = (await pool.query(`select s.id, s.user_id u, s.text, s.ts, coalesce((select array_agg(v.user_id) from story_views v where v.story_id=s.id), '{}') v from stories s where s.ts>$1 order by s.ts`, [Date.now() - 864e5])).rows;
+    ws.send(JSON.stringify({ type: 'init', me: u.id, users, msgs, reads, groups, pins, clr, mutes, stories, prefs: { hide: !!u.hide_online, admin: !!u.admin } }));
     pushOnline();
+    if (u.admin) pushAdmin();
 
     ws.on('message', async raw => {
       try {
@@ -125,16 +157,78 @@ wss.on('connection', async (ws, req) => {
           const a = typeof d.img === 'string' && d.img.startsWith('data:image/') && d.img.length < 80000 ? d.img : null;
           if (!a) return;
           await pool.query('update users set avatar=$1 where id=$2', [a, u.id]);
-          return broadcast({ type: 'user', u: { id: u.id, name: u.name, avatar: a } });
+          return broadcast({ type: 'user', u: await pubUser(u.id) });
         }
-        if (d.type === 'rename') {
-          const name = String(d.name || '').trim().slice(0, 30);
+        if (d.type === 'profile') {
+          const name = String(d.name === undefined ? u.name : d.name).trim().slice(0, 30), bio = String(d.bio || '').trim().slice(0, 140);
           if (!name) return;
-          if ((await pool.query('select 1 from users where lower(name)=lower($1) and id<>$2', [name, u.id])).rows.length) return;
-          await pool.query('update users set name=$1 where id=$2', [name, u.id]);
+          if (name !== u.name && (await pool.query('select 1 from users where lower(name)=lower($1) and id<>$2', [name, u.id])).rows.length)
+            return ws.send(JSON.stringify({ type: 'err', msg: 'Такое имя уже занято' }));
+          await pool.query('update users set name=$1, bio=$2 where id=$3', [name, bio, u.id]);
           u.name = name;
-          const av = (await pool.query('select avatar from users where id=$1', [u.id])).rows[0].avatar;
-          return broadcast({ type: 'user', u: { id: u.id, name, avatar: av } });
+          return broadcast({ type: 'user', u: await pubUser(u.id) });
+        }
+        if (d.type === 'prefs') {
+          const hide = !!d.hide;
+          await pool.query('update users set hide_online=$1 where id=$2', [hide, u.id]);
+          if (hide) hidden.add(u.id); else hidden.delete(u.id);
+          return pushOnline();
+        }
+        if (d.type === 'mute') {
+          const k = String(d.k);
+          if (!/^(all|g?\d+)$/.test(k)) return;
+          if (d.v) await pool.query('insert into mutes(user_id,chat) values($1,$2) on conflict do nothing', [u.id, k]);
+          else await pool.query('delete from mutes where user_id=$1 and chat=$2', [u.id, k]);
+          const list = (await pool.query('select chat from mutes where user_id=$1', [u.id])).rows.map(r => r.chat);
+          return sendTo(u.id, { type: 'mutes', list });
+        }
+        if (d.type === 'story') {
+          const img = typeof d.img === 'string' && d.img.startsWith('data:image/') && d.img.length < 450000 ? d.img : null;
+          if (!img) return;
+          const st = (await pool.query('select muted from users where id=$1', [u.id])).rows[0];
+          if (st && st.muted) return ws.send(JSON.stringify({ type: 'err', msg: 'Администратор запретил вам публиковать' }));
+          const text = String(d.text || '').trim().slice(0, 200), ts = Date.now();
+          const r = await pool.query('insert into stories(user_id,img,text,ts) values($1,$2,$3,$4) returning id', [u.id, img, text, ts]);
+          return broadcast({ type: 'story', s: { id: r.rows[0].id, u: u.id, text, ts, v: [] } });
+        }
+        if (d.type === 'sview') {
+          const s = (await pool.query('select id, user_id from stories where id=$1', [Number(d.id)])).rows[0];
+          if (!s || s.user_id === u.id) return;
+          const ins = await pool.query('insert into story_views(story_id,user_id) values($1,$2) on conflict do nothing', [s.id, u.id]);
+          if (ins.rowCount) sendTo(s.user_id, { type: 'sv', id: s.id, u: u.id });
+          return;
+        }
+        if (d.type === 'sdel') {
+          const s = (await pool.query('select id, user_id from stories where id=$1', [Number(d.id)])).rows[0];
+          if (!s || (s.user_id !== u.id && !ws.isAdmin)) return;
+          await pool.query('delete from story_views where story_id=$1', [s.id]);
+          await pool.query('delete from stories where id=$1', [s.id]);
+          return broadcast({ type: 'sgone', id: s.id });
+        }
+        if (d.type === 'adm') {
+          if (!ws.isAdmin) return;
+          const act = String(d.act), uid = Number(d.uid);
+          if (act === 'clear_all') { await pool.query('delete from messages where gid is null and to_id is null'); return broadcast({ type: 'allcleared' }); }
+          if (act === 'code') {
+            const c = String(d.code || '').trim();
+            if (c.length < 4) return ws.send(JSON.stringify({ type: 'err', msg: 'Код должен быть не короче 4 символов' }));
+            await pool.query("insert into kv(k,v) values('code',$1) on conflict(k) do update set v=$1", [c]);
+            return ws.send(JSON.stringify({ type: 'err', msg: 'Семейный код изменён' }));
+          }
+          const tg = (await pool.query('select id, admin from users where id=$1', [uid])).rows[0];
+          if (!tg || tg.admin || tg.id === u.id) return ws.send(JSON.stringify({ type: 'err', msg: 'Это действие недоступно для администратора' }));
+          if (act === 'ban' || act === 'unban') {
+            await pool.query('update users set banned=$1 where id=$2', [act === 'ban', uid]);
+            if (act === 'ban') { await pool.query('delete from push_subs where user_id=$1', [uid]); for (const [w, id] of clients) if (id === uid) w.close(4003); }
+          } else if (act === 'mute' || act === 'unmute') {
+            await pool.query('update users set muted=$1 where id=$2', [act === 'mute', uid]);
+          } else if (act === 'kick') {
+            for (const [w, id] of clients) if (id === uid) w.close(4001);
+            await pool.query('delete from push_subs where user_id=$1', [uid]);
+            await pool.query('delete from users where id=$1', [uid]);
+            broadcast({ type: 'ugone', id: uid });
+          }
+          return pushAdmin();
         }
         if (d.type === 'read') {
           const k = String(d.k), ts = Number(d.ts);
@@ -216,6 +310,8 @@ wss.on('connection', async (ws, req) => {
           await pool.query('update messages set text=$1, ed=true where id=$2', [text, row.id]);
           return broadcast({ type: 'upd', m: { id: row.id, text, ed: true } }, au);
         }
+        const mu = (await pool.query('select muted from users where id=$1', [u.id])).rows[0];
+        if (mu && mu.muted) return ws.send(JSON.stringify({ type: 'err', msg: 'Администратор запретил вам писать' }));
         const text = String(d.text || '').slice(0, 2000);
         const img = typeof d.img === 'string' && d.img.startsWith('data:image/') && d.img.length < 450000 ? d.img : null;
         const g = d.g ? Number(d.g) : null;
@@ -256,7 +352,22 @@ setInterval(() => {
     create table if not exists groups(id serial primary key, name text not null, owner int not null, members int[] not null);
     create table if not exists pins(user_id int not null, chat text not null, primary key(user_id, chat));
     create table if not exists cleared(user_id int not null, chat text not null, ts bigint not null, primary key(user_id, chat));
+    alter table users add column if not exists bio text not null default '';
+    alter table users add column if not exists hide_online boolean not null default false;
+    alter table users add column if not exists banned boolean not null default false;
+    alter table users add column if not exists muted boolean not null default false;
+    alter table users add column if not exists admin boolean not null default false;
+    create table if not exists mutes(user_id int not null, chat text not null, primary key(user_id, chat));
+    create table if not exists stories(id serial primary key, user_id int not null, img text not null, text text, ts bigint not null);
+    create table if not exists story_views(story_id int not null, user_id int not null, primary key(story_id, user_id));
     create table if not exists kv(k text primary key, v text not null);`);
+  if (process.env.ADMIN_NAME) await pool.query('update users set admin=true where lower(name)=lower($1)', [process.env.ADMIN_NAME]);
+  await pool.query('update users set admin=true where id=(select min(id) from users) and not exists(select 1 from users where admin)');
+  (await pool.query('select id from users where hide_online')).rows.forEach(r => hidden.add(r.id));
+  setInterval(() => {
+    const lim = Date.now() - 864e5;
+    pool.query('delete from story_views where story_id in (select id from stories where ts<$1)', [lim]).then(() => pool.query('delete from stories where ts<$1', [lim])).catch(() => {});
+  }, 3600000);
   let r = await pool.query("select v from kv where k='vapid'"), keys;
   if (r.rows.length) keys = JSON.parse(r.rows[0].v);
   else { keys = webpush.generateVAPIDKeys(); await pool.query("insert into kv(k,v) values('vapid',$1)", [JSON.stringify(keys)]); }

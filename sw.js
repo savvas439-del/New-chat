@@ -23,7 +23,7 @@ self.addEventListener('fetch', function (e) {
 self.addEventListener('push', function (e) {
   var d = {};
   try { d = e.data.json(); } catch (x) {}
-  e.waitUntil(self.registration.showNotification(d.title || 'Чат', {
+  e.waitUntil(self.registration.showNotification(d.title || 'Фамиграм', {
     body: d.body || '', icon: '/icon.png', badge: '/icon.png', tag: d.k || 'chat', renotify: true, data: { k: d.k }
   }));
 });

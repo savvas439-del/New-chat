@@ -2,13 +2,13 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Семейный чат</title>
+<title>Фамиграм</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f7d5b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Чат">
+<meta name="apple-mobile-web-app-title" content="Фамиграм">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon.png">
 <link rel="icon" href="/icon.png">
@@ -201,6 +201,42 @@ form button[type=submit].pulse{animation:pls .3s ease-out}
 .wps .def{background:var(--wall);color:var(--text);text-shadow:none;border:3px solid var(--line)}
 .wps .def.on{border-color:var(--accent)}
 .wps .add{background:color-mix(in srgb,var(--text) 10%,var(--surface));color:var(--text);text-shadow:none;align-items:center;font-size:30px;padding:0}
+.m{font-size:calc(16px*var(--ts,1))}
+.st .av{box-shadow:none}
+.st.ring .av{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+.st.seen .av{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--muted)}
+.st .plus{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;border:2px solid var(--surface);font-size:14px;display:flex;align-items:center;justify-content:center;line-height:1;cursor:pointer}
+.dot.mt{background:var(--muted);box-shadow:none}
+.bio{margin:10px 0;font-size:15px;white-space:pre-wrap;word-break:break-word}
+.sw2{display:inline-block;width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;transition:background .2s;flex:none}
+.sw2::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw2.on{background:var(--accent)}.sw2.on::after{left:21px}
+.sv{position:fixed;inset:0;z-index:50;background:#000;display:flex;align-items:center;justify-content:center;animation:fadein .2s}
+.spi{max-width:100%;max-height:100%;object-fit:contain}
+.spb{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:10px;right:10px;display:flex;gap:4px;z-index:3}
+.sb{flex:1;height:3px;background:rgba(255,255,255,.35);border-radius:2px;overflow:hidden}
+.sb i{display:block;height:100%;width:0;background:#fff}
+.sph{position:absolute;top:calc(20px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;align-items:center;gap:8px;color:#fff;z-index:4}
+.spn{flex:1;display:flex;flex-direction:column;font-size:13px;min-width:0}
+.spb2{background:rgba(0,0,0,.45);border:0;color:#fff;border-radius:16px;padding:6px 11px;font-size:15px}
+.spc{position:absolute;bottom:calc(30px + env(safe-area-inset-bottom,0px));left:20px;right:20px;color:#fff;text-align:center;font-size:17px;text-shadow:0 1px 6px #000;z-index:3;pointer-events:none}
+.spz{position:absolute;top:70px;bottom:90px;width:40%;z-index:2}.spz.l{left:0}.spz.r{right:0}
+.lockov{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+.lt{font-size:18px}
+.ld{display:flex;gap:16px}.ld i{width:16px;height:16px;border-radius:50%;border:2px solid var(--accent);display:block}.ld i.on{background:var(--accent)}
+.lp{display:grid;grid-template-columns:repeat(3,72px);gap:14px}
+.lp button{height:72px;border-radius:50%;border:0;background:var(--surface);color:var(--text);font-size:26px}
+.lp button:active{background:color-mix(in srgb,var(--accent) 25%,var(--surface))}
+.lc{background:none;border:0;color:var(--muted);font-size:16px}
+.shk{animation:shk .35s}
+@keyframes shk{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+.tour{position:fixed;inset:0;z-index:55;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 35%,var(--bg)),var(--bg) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;gap:18px}
+.tb{max-width:340px;animation:up .35s ease-out}
+.te{font-size:84px;margin-bottom:10px}
+.tb h2{margin:0 0 10px;font-size:24px}.tb p{margin:0;color:var(--muted);font-size:16px;line-height:1.5}
+.td{display:flex;gap:8px}.td i{width:8px;height:8px;border-radius:50%;background:var(--line);display:block;transition:all .2s}.td i.on{background:var(--accent);width:22px;border-radius:4px}
+.go2{width:min(320px,100%);padding:14px;border:0;border-radius:16px;background:var(--accent);color:#fff;font-size:17px}
+.sk2{background:none;border:0;color:var(--muted);font-size:16px;padding:8px}
 @media (min-width:800px){
  #side{width:340px;flex:none;border-right:1px solid var(--line);display:flex!important}
  #chat{display:flex!important}#back{display:none}
@@ -210,7 +246,7 @@ form button[type=submit].pulse{animation:pls .3s ease-out}
 </head>
 <body class="auth">
 <section id="login"><div class="card">
- <img src="/icon.png" alt=""><h2 style="margin:12px 0 4px">Семейный чат</h2>
+ <img src="/icon.png" alt=""><h2 style="margin:12px 0 4px">Фамиграм</h2>
  <p id="lmsg" style="color:var(--muted);font-size:14px;margin:0 0 6px">Введите имя и семейный код</p>
  <form id="lform" style="display:block;padding:0;border:0;background:none">
   <input id="ln" placeholder="Ваше имя" autocomplete="username"><input id="lc" type="password" placeholder="Семейный код" autocomplete="current-password">
@@ -252,6 +288,7 @@ form button[type=submit].pulse{animation:pls .3s ease-out}
 </div><button id="iskip" type="button">Пропустить</button></div>
 <input type="file" id="af" accept="image/*" class="hidden">
 <input type="file" id="wf" accept="image/*" class="hidden">
+<input type="file" id="sf" accept="image/*" class="hidden">
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
@@ -262,6 +299,7 @@ var COLORS=['#2f7d5b','#2b6cdf','#7c4dcc','#d6456b','#d9731f'];
 var EMO=['👍','❤️','🤣','👎','🔥','🥰','👏','😮','😢','🙏','😡','🎉','🤔','👀','💯','😎','😂','🤯','😍','🥳'];
 var ws=null,me=0,users={},groups={},pins=[],clr={},msgs=[],cur=null,seen={},token='',ready=false,accent=COLORS[0],online={};
 var tab='chats',editMode=false,pendingG=false,selMode=false,sel={},replyId=null;
+var stories=[],mutes=[],hideOnline=false,isAdmin=false,admFlags={},ts=Number(lg('ts','1'))||1;
 var shown={},rxSig={},rd={},lastRead={},editId=null,sq='',sres=null,sT=null,hl=null,cT=null,theme=lg('theme','auto');
 var form=$('f'),input=$('in');
 try{token=localStorage.getItem('tok')||'';seen=JSON.parse(localStorage.getItem('seen')||'{}');}catch(e){}
@@ -338,16 +376,26 @@ function delChat(k){
 function chatSheet(k){
  var o=h('div','ov'),c=h('div','card');c.appendChild(chatAv(k,60));c.firstChild.style.margin='0 auto 8px';c.appendChild(h('b','',chatName(k)));
  var p=h('button','sec',pins.indexOf(k)>-1?'Открепить':'Закрепить');p.onclick=function(){o.remove();pinToggle(k);};c.appendChild(p);
+ var mu=mutes.indexOf(k)>-1,mb=h('button','sec',mu?'🔔 Включить уведомления':'🔕 Заглушить');mb.onclick=function(){o.remove();wsend({type:'mute',k:k,v:!mu});};c.appendChild(mb);
+ var eb=h('button','sec','⬇︎ Экспорт переписки');eb.onclick=function(){o.remove();exportChat(k);};c.appendChild(eb);
  var d=h('button','sec',isG(k)?'Покинуть группу':'Удалить чат');d.style.color='#e5484d';d.onclick=function(){o.remove();delChat(k);};c.appendChild(d);
  var x=h('button','sec','Закрыть');x.onclick=function(){o.remove();};c.appendChild(x);
  o.appendChild(c);o.onclick=function(e){if(e.target===o)o.remove();};document.body.appendChild(o);
 }
+function liveStories(){var c=Date.now()-864e5;return stories.filter(function(x){return x.ts>c;});}
+function storiesOf(u){return liveStories().filter(function(x){return x.u===u;}).sort(function(a,b){return a.ts-b.ts;});}
+function unviewed(u){return storiesOf(u).some(function(x){return x.v.indexOf(me)<0;});}
+function simg(id){return '/api/story/'+id+'?t='+encodeURIComponent(token);}
 function renderStrip(){
  var box=$('strip');
- if(sq||editMode||!others().length){box.classList.add('hidden');return;}
+ if(sq||editMode){box.classList.add('hidden');return;}
  box.classList.remove('hidden');
- var ids=others().sort(function(a,b){return (online[b]?1:0)-(online[a]?1:0)||nm(a).localeCompare(nm(b));});
- box.replaceChildren.apply(box,ids.map(function(id){var d=h('div','st');d.appendChild(avatar(id,54,true));d.appendChild(h('span','',nm(id)));d.onclick=function(){openChat(String(id));};return d;}));
+ var nodes=[],mine=storiesOf(me).length>0,m=h('div','st'+(mine?' ring':'')),ma=avatar(me,54),pl=h('span','plus','+');
+ pl.onclick=function(e){e.stopPropagation();$('sf').click();};ma.appendChild(pl);m.appendChild(ma);m.appendChild(h('span','','Вы'));
+ m.onclick=function(){if(mine)openStories(me);else $('sf').click();};nodes.push(m);
+ var ids=others().sort(function(a,b){var sa=storiesOf(a).length?1:0,sb=storiesOf(b).length?1:0;if(sa!==sb)return sb-sa;if(sa&&unviewed(a)!==unviewed(b))return unviewed(b)?1:-1;return (online[b]?1:0)-(online[a]?1:0)||nm(a).localeCompare(nm(b));});
+ ids.forEach(function(id){var has=storiesOf(id).length>0,d=h('div','st'+(has?(unviewed(id)?' ring':' seen'):''));d.appendChild(avatar(id,54,true));d.appendChild(h('span','',nm(id)));d.onclick=function(){if(has)openStories(id);else openChat(String(id));};nodes.push(d);});
+ box.replaceChildren.apply(box,nodes);
 }
 function renderChats(){
  var box=$('list');renderStrip();
@@ -369,12 +417,12 @@ function renderChats(){
  chats.sort(function(a,b){return (b.pin-a.pin)||(b.ts-a.ts);});
  var rs=chats.map(function(c){
   var u=unread(c.k),r=h('div','row'+(cur===c.k?' act':'')+(u?' un':'')+(c.pin?' pin':''));r.appendChild(chatAv(c.k,52));
-  var mid=h('div','mid');mid.appendChild(h('b','',chatName(c.k)));
+  var mid=h('div','mid');mid.appendChild(h('b','',chatName(c.k)+(mutes.indexOf(c.k)>-1?' 🔕':'')));
   var pre='Нет сообщений';if(c.last)pre=(c.last.f===me?'Вы: ':(c.k==='all'||isG(c.k)?nm(c.last.f)+': ':''))+snip(c.last).slice(0,60);
   mid.appendChild(h('span','pv',pre));r.appendChild(mid);
   var rt;
   if(editMode){rt=h('div','ract');var pb=h('button','',c.pin?'📍':'📌');pb.onclick=function(e){e.stopPropagation();pinToggle(c.k);};var db=h('button','','🗑');db.onclick=function(e){e.stopPropagation();delChat(c.k);};rt.appendChild(pb);rt.appendChild(db);}
-  else{rt=h('div','rt');if(c.last)rt.appendChild(h('span','tm',fmt(c.last.ts)));if(u)rt.appendChild(h('span','dot',u));else if(c.pin)rt.appendChild(h('span','pinic','📌'));}
+  else{rt=h('div','rt');if(c.last)rt.appendChild(h('span','tm',fmt(c.last.ts)));if(u)rt.appendChild(h('span','dot'+(mutes.indexOf(c.k)>-1?' mt':''),u));else if(c.pin)rt.appendChild(h('span','pinic','📌'));}
   r.appendChild(rt);
   var tm=null,lp=false;
   r.addEventListener('touchstart',function(){lp=false;tm=setTimeout(function(){lp=true;chatSheet(c.k);},550);},{passive:true});
@@ -386,7 +434,7 @@ function renderChats(){
 }
 function renderContacts(){
  var box=$('clist'),rs=others().sort(function(a,b){return nm(a).localeCompare(nm(b));}).map(function(id){
-  var r=h('div','row');r.appendChild(avatar(id,46,true));var mid=h('div','mid');mid.appendChild(h('b','',nm(id)));mid.appendChild(h('span','pv',online[id]?'в сети':'не в сети'));r.appendChild(mid);r.onclick=function(){tab='chats';openChat(String(id));};return r;});
+  var r=h('div','row');var cav=avatar(id,46,true);cav.onclick=function(e){e.stopPropagation();userCard(id);};r.appendChild(cav);var mid=h('div','mid');mid.appendChild(h('b','',nm(id)));mid.appendChild(h('span','pv',online[id]?'в сети':'не в сети'));r.appendChild(mid);r.onclick=function(){tab='chats';openChat(String(id));};return r;});
  if(!rs.length)rs.push(h('div','s','Пока никого нет. Когда близкие войдут в чат, они появятся здесь.'));
  box.replaceChildren.apply(box,rs);
 }
@@ -443,35 +491,199 @@ $('wf').onchange=function(){var f=this.files&&this.files[0];this.value='';if(!f)
  pic(f,function(im){var s=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);var q=0.7,d=c.toDataURL('image/jpeg',q);while(d.length>900000&&q>0.2){q-=0.1;d=c.toDataURL('image/jpeg',q);}
   if(ls('wpimg',d)){ls('wp','custom');applyWp();var ov=document.querySelector('.ov');if(ov)ov.remove();toast('Обои установлены');}else toast('Картинка слишком большая');});};
+IC.txt=IA+'<path d="M4 19l5-13 5 13M6 14h6M15 19l3-8 3 8M16 17h4"/></svg>';
+IC.lock=IA+'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
+IC.eye=IA+'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+IC.help=IA+'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>';
+IC.shield=IA+'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>';
+function closeOv(o){return function(e){if(e.target===o)o.remove();};}
 function profile(){
  var o=h('div','ov'),c=h('div','card');var av=avatar(me,90);av.style.margin='0 auto 10px';av.style.cursor='pointer';av.onclick=function(){o.remove();$('af').click();};c.appendChild(av);
  var n=document.createElement('input');n.value=nm(me);n.maxLength=30;n.placeholder='Ваше имя';c.appendChild(n);
+ var bi=document.createElement('textarea');bi.value=(users[me]&&users[me].bio)||'';bi.maxLength=140;bi.rows=3;bi.placeholder='О себе (до 140 символов)';
+ bi.style.cssText='display:block;width:100%;margin:10px 0;font:inherit;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--text);outline:0;resize:none';c.appendChild(bi);
  var sv=h('button','go','Сохранить');sv.style.cssText='width:100%;padding:12px;border:0;border-radius:14px;background:var(--accent);color:#fff';
- sv.onclick=function(){var v=n.value.trim();if(v&&v!==nm(me))wsend({type:'rename',name:v});o.remove();};c.appendChild(sv);
+ sv.onclick=function(){var v=n.value.trim();if(!v)return;wsend({type:'profile',name:v,bio:bi.value.trim()});o.remove();};c.appendChild(sv);
  var ph=h('button','sec','Сменить фото');ph.onclick=function(){o.remove();$('af').click();};c.appendChild(ph);
  var x=h('button','sec','Закрыть');x.onclick=function(){o.remove();};c.appendChild(x);
- o.appendChild(c);o.onclick=function(e){if(e.target===o)o.remove();};document.body.appendChild(o);
+ o.appendChild(c);o.onclick=closeOv(o);document.body.appendChild(o);
 }
+function userCard(id){
+ var u=users[id];if(!u)return;
+ var o=h('div','ov'),c=h('div','card'),av=avatar(id,96,true);av.style.margin='0 auto 10px';c.appendChild(av);
+ c.appendChild(h('b','',u.name));c.appendChild(h('div','pv',id===me?'Это вы':(online[id]?'в сети':'не в сети')));
+ c.appendChild(u.bio?h('div','bio',u.bio):h('div','pv','О себе: пока ничего'));
+ if(storiesOf(id).length){var sb=h('button','sec','▶ Смотреть историю');sb.onclick=function(){o.remove();openStories(id);};c.appendChild(sb);}
+ if(id!==me){var wr=h('button','sec','Написать');wr.onclick=function(){o.remove();openChat(String(id));};c.appendChild(wr);}
+ if(isAdmin&&id!==me){var ad=h('button','sec','🛡 Управление');ad.onclick=function(){o.remove();admUser(id);};c.appendChild(ad);}
+ var x=h('button','sec','Закрыть');x.onclick=function(){o.remove();};c.appendChild(x);
+ o.appendChild(c);o.onclick=closeOv(o);document.body.appendChild(o);
+}
+$('cav').onclick=function(){if(cur&&cur!=='all'&&!isG(cur)&&cur!==String(me))userCard(Number(cur));};
+
+/* ---- stories ---- */
+function addStory(f){
+ pic(f,function(im){
+  var s=Math.min(1,1080/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);var q=0.75,d=c.toDataURL('image/jpeg',q);while(d.length>330000&&q>0.2){q-=0.1;d=c.toDataURL('image/jpeg',q);}
+  var o=h('div','ov'),cd=h('div','card'),pv=document.createElement('img');pv.src=d;pv.style.cssText='width:100%;max-height:50vh;object-fit:contain;border-radius:14px;animation:none';cd.appendChild(pv);
+  var t=document.createElement('input');t.placeholder='Подпись (по желанию)';t.maxLength=200;cd.appendChild(t);
+  var ok=h('button','go','Опубликовать историю');ok.style.cssText='width:100%;padding:12px;border:0;border-radius:14px;background:var(--accent);color:#fff;margin-top:6px';
+  ok.onclick=function(){if(wsend({type:'story',img:d,text:t.value.trim()})){o.remove();toast('История опубликована на 24 часа');}else toast('Нет связи');};cd.appendChild(ok);
+  var x=h('button','sec','Отмена');x.onclick=function(){o.remove();};cd.appendChild(x);o.appendChild(cd);o.onclick=closeOv(o);document.body.appendChild(o);
+ });
+}
+$('sf').onchange=function(){var f=this.files&&this.files[0];this.value='';if(f)addStory(f);};
+function storyViewers(st){
+ var o=h('div','ov'),c=h('div','card');c.style.zIndex=70;o.style.zIndex=70;c.appendChild(h('b','','Просмотры: '+st.v.length));
+ if(!st.v.length)c.appendChild(h('div','pv','Пока никто не смотрел'));
+ st.v.forEach(function(i){var r=h('div','row');r.appendChild(avatar(i,34));r.appendChild(h('b','',nm(i)));c.appendChild(r);});
+ var x=h('button','sec','Закрыть');x.onclick=function(){o.remove();};c.appendChild(x);o.appendChild(c);o.onclick=closeOv(o);document.body.appendChild(o);
+}
+function openStories(uid){
+ var list=storiesOf(uid);if(!list.length)return;
+ var idx=0;if(uid!==me)for(var i=0;i<list.length;i++){if(list[i].v.indexOf(me)<0){idx=i;break;}}
+ var o=h('div','sv'),bars=h('div','spb'),hd=h('div','sph'),img=document.createElement('img'),cap=h('div','spc'),tm=null;img.className='spi';
+ var L=h('div','spz l'),R=h('div','spz r');
+ function close(){clearTimeout(tm);o.remove();draw();}
+ function show(i){
+  clearTimeout(tm);idx=i;var st=list[i];
+  bars.replaceChildren.apply(bars,list.map(function(_,j){var b=h('div','sb'),f=h('i');if(j<i)f.style.width='100%';b.appendChild(f);return b;}));
+  hd.replaceChildren();hd.appendChild(avatar(uid,36));var nb=h('div','spn');nb.appendChild(h('b','',nm(uid)));nb.appendChild(h('span','',dayWord(st.ts)+' в '+hm(st.ts)));hd.appendChild(nb);
+  if(uid===me){var ev=h('button','spb2','👁 '+st.v.length);ev.onclick=function(e){e.stopPropagation();storyViewers(st);};hd.appendChild(ev);
+   var dl=h('button','spb2','🗑');dl.onclick=function(e){e.stopPropagation();if(confirm('Удалить историю?')){wsend({type:'sdel',id:st.id});close();}};hd.appendChild(dl);}
+  var x=h('button','spb2','✕');x.onclick=function(e){e.stopPropagation();close();};hd.appendChild(x);
+  cap.textContent=st.text||'';
+  if(uid!==me&&st.v.indexOf(me)<0){st.v.push(me);wsend({type:'sview',id:st.id});}
+  img.onload=function(){var f=bars.childNodes[i]&&bars.childNodes[i].firstChild;if(f){f.style.transition='width 5s linear';f.style.width='100%';}tm=setTimeout(next,5000);};
+  img.src=simg(st.id);
+ }
+ function next(){if(idx<list.length-1)show(idx+1);else close();}
+ L.onclick=function(){show(Math.max(0,idx-1));};R.onclick=next;
+ o.appendChild(img);o.appendChild(bars);o.appendChild(hd);o.appendChild(cap);o.appendChild(L);o.appendChild(R);document.body.appendChild(o);show(idx);
+}
+
+/* ---- text size ---- */
+function applyTs(){document.documentElement.style.setProperty('--ts',ts);ls('ts',String(ts));}
+function textSize(){
+ var o=h('div','ov'),c=h('div','card');c.appendChild(h('b','','Размер текста'));
+ var pv=h('div','mw me');pv.style.cssText='max-width:100%;justify-content:flex-end;margin:14px 0';pv.appendChild(h('div','m','Так выглядят ваши сообщения'));c.appendChild(pv);
+ var rg=document.createElement('input');rg.type='range';rg.min=85;rg.max=140;rg.step=5;rg.value=Math.round(ts*100);rg.style.cssText='width:100%;margin:10px 0';rg.oninput=function(){ts=rg.value/100;applyTs();};c.appendChild(rg);
+ var x=h('button','sec','Готово');x.onclick=function(){o.remove();draw();};c.appendChild(x);o.appendChild(c);o.onclick=closeOv(o);document.body.appendChild(o);
+}
+
+/* ---- export ---- */
+function exportChat(k){
+ var l=msgsOf(k);if(!l.length){toast('В чате пока нет сообщений');return;}
+ var txt='Переписка: '+chatName(k)+'\n\n'+l.map(function(m){return '['+new Date(m.ts).toLocaleDateString('ru-RU')+' '+hm(m.ts)+'] '+nm(m.f)+': '+(m.text||'[фото]');}).join('\n');
+ var b=new Blob([txt],{type:'text/plain;charset=utf-8'}),f=new File([b],'chat-'+chatName(k).replace(/[^\wа-яё]+/gi,'_')+'.txt',{type:'text/plain'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return;}
+ var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast('Файл сохранён');
+}
+function exportPick(){
+ var o=h('div','ov'),c=h('div','card');c.appendChild(h('b','','Экспорт переписки'));c.appendChild(h('div','pv','Сохранится текстовый файл с последними сообщениями'));
+ chatKeys().forEach(function(k){var r=h('div','row');r.appendChild(chatAv(k,38));r.appendChild(h('b','',chatName(k)));r.onclick=function(){o.remove();exportChat(k);};c.appendChild(r);});
+ var x=h('button','sec','Отмена');x.onclick=function(){o.remove();};c.appendChild(x);o.appendChild(c);o.onclick=closeOv(o);document.body.appendChild(o);
+}
+
+/* ---- PIN lock ---- */
+function hp(p){var s='fg'+p;if(window.crypto&&crypto.subtle)return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');});return Promise.resolve('p'+s);}
+var lockEl=null;
+function lockScreen(mode,done){
+ if(lockEl)lockEl.remove();
+ var o=h('div','lockov');lockEl=o;
+ var ttl=h('div','lt',mode==='check'?'Введите код-пароль':'Придумайте код-пароль (4 цифры)'),dots=h('div','ld'),pad=h('div','lp'),val='',first=null;
+ for(var i=0;i<4;i++)dots.appendChild(h('i'));
+ function paint(){Array.prototype.forEach.call(dots.childNodes,function(d,j){d.className=j<val.length?'on':'';});}
+ function shake(){o.classList.remove('shk');void o.offsetWidth;o.classList.add('shk');val='';paint();}
+ function full(){
+  hp(val).then(function(hash){
+   if(mode==='check'){if(hash===lg('pin','')){o.remove();lockEl=null;if(done)done();}else shake();}
+   else if(first===null){first=hash;val='';paint();ttl.textContent='Повторите код';}
+   else if(first===hash){ls('pin',hash);o.remove();lockEl=null;if(done)done();}
+   else{first=null;ttl.textContent='Не совпало. Введите заново';shake();}
+  });
+ }
+ '123456789'.split('').concat(['','0','⌫']).forEach(function(k){var b=h('button','',k);if(!k)b.style.visibility='hidden';b.onclick=function(){if(k==='⌫')val=val.slice(0,-1);else if(k&&val.length<4)val+=k;paint();if(val.length===4)full();};pad.appendChild(b);});
+ o.appendChild(ttl);o.appendChild(dots);o.appendChild(pad);
+ if(mode!=='check'){var cx=h('button','lc','Отмена');cx.onclick=function(){o.remove();lockEl=null;};o.appendChild(cx);}
+ document.body.appendChild(o);
+}
+function pinRow(){
+ if(lg('pin','')){lockScreen('check',function(){if(confirm('Выключить код-пароль?'))ls('pin','');draw();});}
+ else lockScreen('set',function(){draw();toast('Код-пароль включён');});
+}
+
+/* ---- tour ---- */
+var TOUR=[['👋','Добро пожаловать в Фамиграм','Это ваш семейный мессенджер: общий чат для всех, личные переписки и группы по интересам.'],
+['💬','Чаты','Нажмите и удерживайте чат, чтобы закрепить, заглушить, экспортировать или удалить его. Кнопка ✎ создаёт новый чат или группу.'],
+['🌈','Истории','Лента сверху показывает истории близких. Нажмите «Вы» или «+», чтобы выложить фото. Оно исчезнет через 24 часа.'],
+['✨','Сообщения','Нажмите на сообщение: реакции, ответ, пересылка, закрепление, изменение и удаление. Фото можно сохранить.'],
+['⚙️','Настройки','Расскажите о себе в профиле, выберите тему и обои, включите уведомления и код-пароль.']];
+function showTour(done){
+ var i=0,o=h('div','tour'),box=h('div','tb'),dots=h('div','td'),nx=h('button','go2','Далее'),sk=h('button','sk2','Пропустить');
+ function paint(){var t=TOUR[i];box.replaceChildren(h('div','te',t[0]),h('h2','',t[1]),h('p','',t[2]));box.classList.remove('tb');void box.offsetWidth;box.classList.add('tb');
+  dots.replaceChildren.apply(dots,TOUR.map(function(_,j){return h('i',j===i?'on':'');}));nx.textContent=i===TOUR.length-1?'Начать':'Далее';}
+ function end(){o.remove();ls('tour','1');if(done)done();}
+ nx.onclick=function(){if(i<TOUR.length-1){i++;paint();}else end();};sk.onclick=end;
+ o.appendChild(box);o.appendChild(dots);o.appendChild(nx);o.appendChild(sk);document.body.appendChild(o);paint();
+}
+
+/* ---- admin ---- */
+var admRender=null;
+function adminPanel(){
+ var o=h('div','ov'),c=h('div','card');
+ function render(){
+  var nodes=[h('b','','Управление')];
+  Object.keys(users).forEach(function(i){var id=Number(i),f=admFlags[id]||{};
+   var r=h('div','row');r.appendChild(avatar(id,38,true));var mid=h('div','mid');mid.appendChild(h('b','',nm(id)+(f.adm?' 👑':'')+(f.ban?' 🚫':'')+(f.mu?' 🔇':'')));
+   mid.appendChild(h('span','pv',f.adm?'Администратор':f.ban?'Заблокирован':f.mu?'Не может писать':'Участник'));r.appendChild(mid);r.onclick=function(){admUser(id);};nodes.push(r);});
+  var cd=h('button','sec','🔑 Сменить семейный код');cd.onclick=function(){var v=prompt('Новый семейный код (от 4 символов). Он нужен для новых входов:');if(v)wsend({type:'adm',act:'code',code:v});};
+  var ca=h('button','sec','🧹 Очистить общий чат');ca.onclick=function(){if(confirm('Удалить ВСЕ сообщения общего чата у всех?'))wsend({type:'adm',act:'clear_all'});};
+  var x=h('button','sec','Закрыть');x.onclick=function(){o.remove();admRender=null;};
+  nodes.push(cd,ca,x);c.replaceChildren.apply(c,nodes);
+ }
+ admRender=render;render();o.appendChild(c);o.onclick=function(e){if(e.target===o){o.remove();admRender=null;}};document.body.appendChild(o);
+}
+function admUser(id){
+ var f=admFlags[id]||{};if(f.adm){toast('Это администратор');return;}
+ var o=h('div','ov'),c=h('div','card');o.style.zIndex=70;
+ var av=avatar(id,70);av.style.margin='0 auto 8px';c.appendChild(av);c.appendChild(h('b','',nm(id)));
+ function btn(label,act,conf,red){var b=h('button','sec',label);if(red)b.style.color='#e5484d';b.onclick=function(){o.remove();if(conf&&!confirm(conf))return;wsend({type:'adm',act:act,uid:id});};c.appendChild(b);}
+ var pf=h('button','sec','Профиль');pf.onclick=function(){o.remove();userCard(id);};c.appendChild(pf);
+ btn(f.ban?'Разбанить':'🚫 Забанить',f.ban?'unban':'ban',f.ban?null:'Забанить '+nm(id)+'? Он потеряет доступ к чату.',!f.ban);
+ btn(f.mu?'Разрешить писать':'🔇 Запретить писать',f.mu?'unmute':'mute',null,false);
+ btn('Удалить аккаунт','kick','Удалить аккаунт '+nm(id)+'? Он сможет зарегистрироваться заново по семейному коду.',true);
+ var x=h('button','sec','Закрыть');x.onclick=function(){o.remove();};c.appendChild(x);o.appendChild(c);o.onclick=closeOv(o);document.body.appendChild(o);
+}
+
 function renderSettings(){
  var b=$('sbody'),p=h('div','prof'),av=avatar(me,112);av.onclick=function(){$('af').click();};p.appendChild(av);
- p.appendChild(h('b','',nm(me)));p.appendChild(h('span','','Семейный чат · '+Object.keys(users).length+' чел.'));
+ p.appendChild(h('b','',nm(me)));var bio=users[me]&&users[me].bio;p.appendChild(h('span','',bio||'Фамиграм · '+Object.keys(users).length+' чел.'));
  var on=window.Notification&&'PushManager' in window&&Notification.permission==='granted';
  var g3=[srow('bell','#e5484d','Уведомления и звуки',on?'Вкл':'Выкл',function(){enablePush(true).then(function(t){toast(t);draw();}).catch(function(e){toast('Ошибка: '+(e&&e.message||e));});}),
-  srow('pal','#8b5cf6','Оформление',theme==='auto'?'Авто':theme==='dark'?'Тёмная':'Светлая',appearance)];
+  srow('pal','#8b5cf6','Оформление',theme==='auto'?'Авто':theme==='dark'?'Тёмная':'Светлая',appearance),
+  srow('txt','#ff9500','Размер текста',Math.round(ts*100)+'%',textSize)];
  if(!standalone())g3.push(srow('dl','#34c759','Добавить на рабочий стол','',showInstall));
- b.replaceChildren(p,
+ var sw2=h('span','sw2'+(hideOnline?' on':''));
+ var gp=[srow('lock','#34c759','Код-пароль',lg('pin','')?'Вкл':'Выкл',pinRow),
+  srow('eye','#5856d6','Скрыть статус «в сети»',sw2,function(){hideOnline=!hideOnline;wsend({type:'prefs',hide:hideOnline});draw();},'',true)];
+ var gd=[srow('save','#0a84ff','Экспорт переписки','',exportPick),srow('help','#ff9f0a','Как пользоваться','',function(){showTour();})];
+ var nodes=[p,
   grp([srow('cam','none','Изменить фотографию','',function(){$('af').click();},'blue',true)]),
   grp([srow('user','#e5604d','Мой профиль','',profile)]),
   grp([srow('mark','#3b82f6','Избранное','',function(){openChat(String(me));})]),
-  grp(g3),
-  grp([srow('out','#8e8e93','Выйти','',function(){if(confirm('Выйти из чата?'))logout('');},'red',true)]));
+  grp(g3),grp(gp),grp(gd)];
+ if(isAdmin)nodes.push(grp([srow('shield','#ff375f','Управление чатом','',adminPanel)]));
+ nodes.push(grp([srow('out','#8e8e93','Выйти','',function(){if(confirm('Выйти из чата?'))logout('');},'red',true)]));
+ b.replaceChildren.apply(b,nodes);
 }
 function renderTabs(){
  document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.t===tab);});
  ['chats','cont','set'].forEach(function(t){$('v'+t).classList.toggle('on',t===tab);});
- var tot=0;chatKeys().forEach(function(k){if(k!==String(me))tot+=unread(k);});
+ var tot=0;chatKeys().forEach(function(k){if(k!==String(me)&&mutes.indexOf(k)<0)tot+=unread(k);});
  var bd=$('tbd');bd.textContent=tot>99?'99+':tot;bd.classList.toggle('hidden',!tot);
- document.title=(tot?'('+tot+') ':'')+'Семейный чат';
+ document.title=(tot?'('+tot+') ':'')+'Фамиграм';
  if(navigator.setAppBadge){try{tot?navigator.setAppBadge(tot):navigator.clearAppBadge();}catch(e){}}
  $('editb').textContent=editMode?'Готово':'Изм.';
 }
@@ -498,7 +710,7 @@ function renderChat(){
  list.forEach(function(m){
   var isNew=wasSame&&!shown[m.id];shown[m.id]=1;if(isNew)hasNew=true;
   var w=h('div','mw'+(m.f===me?' me':'')+(hl===m.id?' hl':'')+(isNew?' pop':'')+(sel[m.id]?' sel':''));w.dataset.id=m.id;
-  if(grpc&&m.f!==me)w.appendChild(avatar(m.f,30));
+  if(grpc&&m.f!==me){var mav=avatar(m.f,30);mav.style.cursor='pointer';mav.onclick=function(e){e.stopPropagation();userCard(m.f);};w.appendChild(mav);}
   var el=h('div','m');
   if(grpc&&m.f!==me)el.appendChild(h('div','n',nm(m.f)));
   if(m.fw)el.appendChild(h('div','fwl','Переслано от '+m.fw));
@@ -527,7 +739,8 @@ function draw(){
 function openChat(k){if(!cur)history.pushState({c:1},'');cur=k;tab='chats';stopEdit();replyId=null;exitSel(true);draw();if(window.innerWidth>=800&&!hl)input.focus();}
 $('back').onclick=function(){if(history.state&&history.state.c)history.back();else{cur=null;draw();}};
 window.addEventListener('popstate',function(){cur=null;exitSel(true);draw();});
-document.addEventListener('visibilitychange',function(){wsend({type:'vis',v:!document.hidden});if(!document.hidden){draw();if(!ws)connect();}});
+var hiddenAt=0;
+document.addEventListener('visibilitychange',function(){wsend({type:'vis',v:!document.hidden});if(document.hidden)hiddenAt=Date.now();else{if(lg('pin','')&&hiddenAt&&Date.now()-hiddenAt>30000&&!lockEl)lockScreen('check');draw();if(!ws)connect();}});
 
 /* ---- selection ---- */
 function togSel(id){if(sel[id])delete sel[id];else sel[id]=1;if(!Object.keys(sel).length)selMode=false;draw();}
@@ -699,11 +912,11 @@ function connect(){
  var s=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/?t='+encodeURIComponent(token));ws=s;
  s.onopen=function(){$('net').classList.add('hidden');s.send(JSON.stringify({type:'vis',v:!document.hidden}));};
  s.onmessage=function(e){var d=JSON.parse(e.data);
-  if(d.type==='init'){me=d.me;users={};d.users.forEach(function(u){users[u.id]=u;});groups={};d.groups.forEach(function(g){groups[g.id]=g;});pins=d.pins;clr=d.clr;msgs=d.msgs;rd={};lastRead={};
+  if(d.type==='init'){me=d.me;users={};d.users.forEach(function(u){users[u.id]=u;});groups={};d.groups.forEach(function(g){groups[g.id]=g;});pins=d.pins;clr=d.clr;msgs=d.msgs;mutes=d.mutes||[];stories=d.stories||[];hideOnline=!!(d.prefs&&d.prefs.hide);isAdmin=!!(d.prefs&&d.prefs.admin);rd={};lastRead={};
    d.reads.forEach(function(r){setRd(r.k,r.u,r.ts);});
    ready=true;document.body.classList.remove('auth');
    var c=new URLSearchParams(location.search).get('c');if(c&&!cur){cur=c;history.replaceState(null,'','/');}
-   var first=!window.__inst;window.__inst=1;draw();if(first)maybeInstall();enablePush(false).catch(function(){});}
+   var first=!window.__inst;window.__inst=1;draw();if(first){if(!lg('tour',''))showTour(maybeInstall);else maybeInstall();}enablePush(false).catch(function(){});}
   else if(d.type==='user'){users[d.u.id]=d.u;draw();}
   else if(d.type==='msg'){if(byId(d.m.id))return;msgs.push(d.m);draw();}
   else if(d.type==='upd'){upd(d.m);draw();}
@@ -715,10 +928,19 @@ function connect(){
   else if(d.type==='clr'){clr[d.k]=d.ts;if(cur===d.k)cur=null;draw();}
   else if(d.type==='group'){groups[d.g.id]=d.g;if(pendingG&&d.g.owner===me){pendingG=false;openChat('g'+d.g.id);}else draw();}
   else if(d.type==='gone'){delete groups[d.gid];if(cur==='g'+d.gid)cur=null;draw();}
+  else if(d.type==='story'){stories.push(d.s);draw();}
+  else if(d.type==='sv'){var st0=stories.filter(function(x){return x.id===d.id;})[0];if(st0&&st0.v.indexOf(d.u)<0)st0.v.push(d.u);}
+  else if(d.type==='sgone'){stories=stories.filter(function(x){return x.id!==d.id;});draw();}
+  else if(d.type==='mutes'){mutes=d.list;draw();}
+  else if(d.type==='adm'){admFlags=d.flags;if(admRender)admRender();}
+  else if(d.type==='err'){toast(d.msg);}
+  else if(d.type==='ugone'){delete users[d.id];draw();}
+  else if(d.type==='allcleared'){msgs=msgs.filter(function(m){return m.g||m.t!==null;});draw();}
   else if(d.type==='sres'){if(d.q===sq){sres=d.rows.filter(function(m){return m.ts>(clr[ck(m)]||0);});renderChats();}}};
- s.onclose=function(e){ws=null;if(e.code===4001){logout('Войдите заново');return;}if(ready)$('net').classList.remove('hidden');setTimeout(connect,2000);};
+ s.onclose=function(e){ws=null;if(e.code===4003){logout('Вы заблокированы администратором');return;}if(e.code===4001){logout('Войдите заново');return;}if(ready)$('net').classList.remove('hidden');setTimeout(connect,2000);};
 }
 if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){});navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.open&&ready)openChat(e.data.open);});}
+applyTs();if(lg('pin',''))lockScreen('check');
 if(token){loadCache();if(ready){var c0=new URLSearchParams(location.search).get('c');if(c0){cur=c0;history.replaceState(null,'','/');}draw();}connect();}else showLogin('');
 })();
 </script>
