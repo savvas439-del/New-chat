@@ -5,7 +5,10 @@ const pg = require('pg');
 pg.types.setTypeParser(20, Number);
 
 const CODE = process.env.FAMILY_CODE;
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false }, connectionTimeoutMillis: 20000, max: 8 });
+pool.on('error', e => console.error('pool error:', e.message));
+process.on('unhandledRejection', e => console.error('unhandled:', e && e.message ? e.message : e));
+process.on('uncaughtException', e => console.error('uncaught:', e && e.message ? e.message : e));
 const app = express();
 app.use(express.json({ limit: '50kb' }));
 const clients = new Map();
@@ -336,7 +339,10 @@ setInterval(() => {
   for (const ws of clients.keys()) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; ws.ping(); }
 }, 30000);
 
-(async () => {
+server.listen(process.env.PORT || 3000, () => console.log('listening, node', process.version));
+
+async function init() {
+  console.log('db: connecting and preparing tables...');
   await pool.query(`create table if not exists users(id serial primary key, name text not null, token text unique not null);
     create table if not exists messages(id serial primary key, from_id int not null, to_id int, text text, img text, ts bigint not null);
     create index if not exists messages_ts on messages(ts);
@@ -373,5 +379,8 @@ setInterval(() => {
   else { keys = webpush.generateVAPIDKeys(); await pool.query("insert into kv(k,v) values('vapid',$1)", [JSON.stringify(keys)]); }
   VAPID_PUBLIC = keys.publicKey;
   webpush.setVapidDetails(process.env.RENDER_EXTERNAL_URL || 'mailto:admin@example.com', keys.publicKey, keys.privateKey);
-  server.listen(process.env.PORT || 3000, () => console.log('ok'));
+  console.log('db: ready');
+}
+(function start() {
+  init().catch(e => { console.error('init failed, retry in 5s:', e && e.message ? e.message : e); setTimeout(start, 5000); });
 })();
