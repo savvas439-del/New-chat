@@ -237,6 +237,86 @@ form button[type=submit].pulse{animation:pls .3s ease-out}
 .td{display:flex;gap:8px}.td i{width:8px;height:8px;border-radius:50%;background:var(--line);display:block;transition:all .2s}.td i.on{background:var(--accent);width:22px;border-radius:4px}
 .go2{width:min(320px,100%);padding:14px;border:0;border-radius:16px;background:var(--accent);color:#fff;font-size:17px}
 .sk2{background:none;border:0;color:var(--muted);font-size:16px;padding:8px}
+button:active{transform:scale(.94)}
+.rpl{position:relative;overflow:hidden}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.2;transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+#tind{position:absolute;top:6px;bottom:6px;left:6px;width:0;border-radius:26px;background:color-mix(in srgb,var(--accent) 18%,transparent);transition:left .32s cubic-bezier(.3,1.25,.4,1),width .32s;z-index:0}
+.tab{position:relative;z-index:1}.tab.on{background:none}
+.view.on{animation:tabR .3s ease-out}
+.view.on.fromL{animation-name:tabL}.view.on.fromR{animation-name:tabR}
+@keyframes tabR{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes tabL{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+.mw.pop{animation:rcvpop .3s cubic-bezier(.2,.9,.3,1.15)}
+.mw.me.pop{animation:sendpop .36s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes rcvpop{from{opacity:0;transform:translate(-16px,12px) scale(.82)}to{opacity:1;transform:none}}
+@keyframes sendpop{0%{opacity:0;transform:translate(26px,34px) scale(.55)}60%{opacity:1;transform:translate(-2px,-4px) scale(1.04)}100%{opacity:1;transform:none}}
+@keyframes fly{0%{transform:none}40%{transform:translate(10px,-10px) rotate(-28deg) scale(.8);opacity:.5}100%{transform:none;opacity:1}}
+form button[type=submit].pulse{animation:fly .36s ease-out}
+.burst{position:fixed;z-index:90;pointer-events:none;margin:-14px 0 0 -14px;animation:burst 1s ease-out both}
+@keyframes burst{0%{opacity:1;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(1.3)}}
+.rbar button{animation:popb .32s cubic-bezier(.3,1.5,.5,1) backwards}
+@keyframes popb{from{opacity:0;transform:scale(.3) translateY(10px)}to{opacity:1;transform:none}}
+.cmenu .mi{animation:mislide .28s ease-out backwards}
+@keyframes mislide{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.cm.out{animation:fadeout .16s ease-in forwards}
+.cm.out .rbar,.cm.out .cmenu{animation:popout .16s ease-in forwards}
+@keyframes fadeout{to{opacity:0}}
+@keyframes popout{to{opacity:0;transform:scale(.9)}}
+.tdots{display:inline-flex;gap:3px;margin-left:4px;vertical-align:middle}
+.tdots i{width:4px;height:4px;border-radius:50%;background:currentColor;display:block;animation:tdot 1.2s infinite}
+.tdots i:nth-child(2){animation-delay:.15s}.tdots i:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+.typ{color:var(--accent)}.mid .typ{font-size:14px}
+.kb{height:0;overflow:hidden;background:var(--surface);border-top:0 solid var(--line);transition:height .3s cubic-bezier(.2,.85,.3,1);display:flex;flex-direction:column;flex:none}
+.kb.open{height:min(330px,46vh);border-top-width:1px}
+.kbt{display:flex;position:relative;margin:8px 12px 4px;background:color-mix(in srgb,var(--text) 9%,var(--surface));border-radius:12px;padding:3px;flex:none}
+.kbt button{flex:1;border:0;background:none;color:var(--muted);padding:7px;border-radius:10px;position:relative;z-index:1;font-size:15px;transition:color .2s}
+.kbt button.on{color:#fff}
+.kbi{position:absolute;top:3px;bottom:3px;left:3px;width:0;border-radius:10px;background:var(--accent);transition:left .3s cubic-bezier(.3,1.2,.4,1),width .3s}
+.kbb2{flex:1;min-height:0;display:flex;flex-direction:column}
+.kbb2.swap>*{animation:kbswap .26s ease-out}
+.kgr.swap{animation:kbswap .22s ease-out}
+@keyframes kbswap{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.kcs{display:flex;gap:2px;overflow-x:auto;padding:4px 10px;flex:none;scrollbar-width:none}
+.kcs::-webkit-scrollbar{display:none}
+.kcs button{background:none;border:0;font-size:22px;padding:5px 9px;border-radius:12px;opacity:.55;transition:opacity .2s,background .2s,transform .2s;flex:none}
+.kcs button.on{opacity:1;background:color-mix(in srgb,var(--accent) 18%,transparent);transform:scale(1.1)}
+.kgr{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:4px 10px 10px;align-content:start;-webkit-overflow-scrolling:touch}
+.kgr.emo{grid-template-columns:repeat(7,1fr)}
+.kgr .s,.ggr .s{grid-column:1/-1}
+.kc{font-size:42px;text-align:center;padding:6px 0;border-radius:14px;cursor:pointer;user-select:none;-webkit-user-select:none;line-height:1.2;transition:background .15s}
+.kc.sm{font-size:28px;padding:4px 0}
+.kc:active{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.kc.hit{animation:kchit .35s}
+@keyframes kchit{40%{transform:scale(1.3) rotate(-8deg)}}
+.gtop{padding:4px 12px;flex:none}
+.gtop input{width:100%;font:inherit;padding:9px 14px;border-radius:18px;border:1px solid var(--line);background:var(--bg);color:var(--text);outline:0}
+.glab{font-size:12px;color:var(--muted);padding:2px 14px;flex:none}
+.ggr{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px 12px 12px;align-content:start}
+.gc{aspect-ratio:1;border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--text) 9%,var(--surface));cursor:pointer;display:flex;align-items:center;justify-content:center}
+.gc img{width:100%;height:100%;object-fit:cover;display:block}
+.gc.add{font-size:34px;color:var(--accent)}
+.gpv{width:100%;max-height:50vh;object-fit:contain;border-radius:14px;background:#000;animation:none}
+.stk{font-size:calc(92px*var(--ts,1));line-height:1.1;display:block;user-select:none;-webkit-user-select:none;transform-origin:50% 70%}
+.stk.big{font-size:130px;text-align:center;margin:6px 0}
+.stk.play{animation-duration:1s;animation-timing-function:ease-out}
+.stk.loop{animation-duration:1.5s;animation-iteration-count:infinite}
+.stk.a-bounce.play,.stk.a-bounce.loop{animation-name:kbounce}
+.stk.a-wiggle.play,.stk.a-wiggle.loop{animation-name:kwiggle}
+.stk.a-pulse.play,.stk.a-pulse.loop{animation-name:kpulse}
+.stk.a-float.play,.stk.a-float.loop{animation-name:kfloat}
+.stk.a-tada.play,.stk.a-tada.loop{animation-name:ktada}
+.stk.a-swing.play,.stk.a-swing.loop{animation-name:kswing;transform-origin:50% 0}
+@keyframes kbounce{0%,100%{transform:none}25%{transform:translateY(-26px) scale(1.06)}50%{transform:none}70%{transform:translateY(-10px)}}
+@keyframes kwiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}
+@keyframes kpulse{0%,100%{transform:scale(1)}30%{transform:scale(1.22)}60%{transform:scale(.94)}}
+@keyframes kfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes ktada{0%{transform:scale(.85)}15%{transform:scale(.8) rotate(-6deg)}35%,55%,75%{transform:scale(1.18) rotate(6deg)}45%,65%{transform:scale(1.18) rotate(-6deg)}100%{transform:scale(1)}}
+@keyframes kswing{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
+.mw.stkm .m{background:none;box-shadow:none;padding:0}
+.mw.stkm .t{display:inline-block;background:rgba(0,0,0,.35);color:#fff;border-radius:10px;padding:0 8px;margin-top:2px;opacity:1}
+.mw.stkm.me .m{text-align:right}
 @media (min-width:800px){
  #side{width:340px;flex:none;border-right:1px solid var(--line);display:flex!important}
  #chat{display:flex!important}#back{display:none}
@@ -263,7 +343,7 @@ form button[type=submit].pulse{animation:pls .3s ease-out}
   </div>
   <div class="view" id="vcont"><div class="vtop"><h1>Контакты</h1></div><div id="clist"></div></div>
   <div class="view" id="vset"><div class="vtop"><h1></h1><button class="pill" id="seted" type="button">Изм.</button></div><div id="sbody"></div></div>
-  <nav id="tabs">
+  <nav id="tabs"><span id="tind"></span>
    <button class="tab" data-t="cont" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Контакты</button>
    <button class="tab on" data-t="chats" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Чаты<span class="bd hidden" id="tbd"></span></button>
    <button class="tab" data-t="set" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Настройки</button>
@@ -277,7 +357,8 @@ form button[type=submit].pulse{animation:pls .3s ease-out}
   <div id="msgs"></div>
   <div id="rbar" class="hidden"><span></span><button type="button" id="rcancel" aria-label="Отмена">✕</button></div>
   <div id="ebar" class="hidden"><span>✎ Редактирование</span><button type="button" id="ecancel" aria-label="Отмена">✕</button></div>
-  <form id="f" class="hidden"><button type="button" class="ph" id="pb" aria-label="Фото">📷</button><input type="file" id="file" accept="image/*" class="hidden"><textarea id="in" rows="1" placeholder="Сообщение" autocomplete="off"></textarea><button type="submit" aria-label="Отправить">➤</button></form>
+  <form id="f" class="hidden"><button type="button" class="ph" id="pb" aria-label="Фото">📷</button><button type="button" class="ph" id="kbb" aria-label="Стикеры и GIF">🙂</button><input type="file" id="file" accept="image/*" class="hidden"><textarea id="in" rows="1" placeholder="Сообщение" autocomplete="off"></textarea><button type="submit" aria-label="Отправить">➤</button></form>
+  <div id="kb" class="kb"></div>
  </section>
 </div>
 <div id="inst" class="hidden"><div class="in">
@@ -289,6 +370,7 @@ form button[type=submit].pulse{animation:pls .3s ease-out}
 <input type="file" id="af" accept="image/*" class="hidden">
 <input type="file" id="wf" accept="image/*" class="hidden">
 <input type="file" id="sf" accept="image/*" class="hidden">
+<input type="file" id="gf" accept="image/gif" class="hidden">
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
@@ -300,6 +382,7 @@ var EMO=['👍','❤️','🤣','👎','🔥','🥰','👏','😮','😢','🙏'
 var ws=null,me=0,users={},groups={},pins=[],clr={},msgs=[],cur=null,seen={},token='',ready=false,accent=COLORS[0],online={};
 var tab='chats',editMode=false,pendingG=false,selMode=false,sel={},replyId=null;
 var stories=[],mutes=[],hideOnline=false,isAdmin=false,admFlags={},ts=Number(lg('ts','1'))||1;
+var kbOpen=false,kbTab='stk',kbCat='recent',kbCatE='0',gifs=[],gifkey='',typing={},lastTyp=0,prevTab='chats';
 var shown={},rxSig={},rd={},lastRead={},editId=null,sq='',sres=null,sT=null,hl=null,cT=null,theme=lg('theme','auto');
 var form=$('f'),input=$('in');
 try{token=localStorage.getItem('tok')||'';seen=JSON.parse(localStorage.getItem('seen')||'{}');}catch(e){}
@@ -350,7 +433,7 @@ function fmt(ts){var d=new Date(ts),n=new Date();return d.toDateString()===n.toD
 function hm(ts){return new Date(ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});}
 function dayWord(ts){var d=new Date(ts),n=new Date(),y=new Date(n.getTime()-864e5);if(d.toDateString()===n.toDateString())return 'сегодня';if(d.toDateString()===y.toDateString())return 'вчера';return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});}
 function saveSeen(){ls('seen',JSON.stringify(seen));}
-function snip(m){return m.text?m.text:'📷 Фото';}
+function snip(m){return m.stk?m.stk+' Стикер':m.text?m.text:'📷 Фото';}
 function others(){return Object.keys(users).map(Number).filter(function(i){return i!==me;});}
 function rdv(k,u){return (rd[k]&&rd[k][u])||0;}
 function setRd(k,u,ts){rd[k]=rd[k]||{};rd[k][u]=Math.max(rd[k][u]||0,ts);}
@@ -419,7 +502,7 @@ function renderChats(){
   var u=unread(c.k),r=h('div','row'+(cur===c.k?' act':'')+(u?' un':'')+(c.pin?' pin':''));r.appendChild(chatAv(c.k,52));
   var mid=h('div','mid');mid.appendChild(h('b','',chatName(c.k)+(mutes.indexOf(c.k)>-1?' 🔕':'')));
   var pre='Нет сообщений';if(c.last)pre=(c.last.f===me?'Вы: ':(c.k==='all'||isG(c.k)?nm(c.last.f)+': ':''))+snip(c.last).slice(0,60);
-  mid.appendChild(h('span','pv',pre));r.appendChild(mid);
+  var tp=typingOf(c.k);mid.appendChild(tp.length?typEl(c.k,tp):h('span','pv',pre));r.appendChild(mid);
   var rt;
   if(editMode){rt=h('div','ract');var pb=h('button','',c.pin?'📍':'📌');pb.onclick=function(e){e.stopPropagation();pinToggle(c.k);};var db=h('button','','🗑');db.onclick=function(e){e.stopPropagation();delChat(c.k);};rt.appendChild(pb);rt.appendChild(db);}
   else{rt=h('div','rt');if(c.last)rt.appendChild(h('span','tm',fmt(c.last.ts)));if(u)rt.appendChild(h('span','dot'+(mutes.indexOf(c.k)>-1?' mt':''),u));else if(c.pin)rt.appendChild(h('span','pinic','📌'));}
@@ -575,7 +658,7 @@ function textSize(){
 /* ---- export ---- */
 function exportChat(k){
  var l=msgsOf(k);if(!l.length){toast('В чате пока нет сообщений');return;}
- var txt='Переписка: '+chatName(k)+'\n\n'+l.map(function(m){return '['+new Date(m.ts).toLocaleDateString('ru-RU')+' '+hm(m.ts)+'] '+nm(m.f)+': '+(m.text||'[фото]');}).join('\n');
+ var txt='Переписка: '+chatName(k)+'\n\n'+l.map(function(m){return '['+new Date(m.ts).toLocaleDateString('ru-RU')+' '+hm(m.ts)+'] '+nm(m.f)+': '+(m.text||m.stk||'[фото]');}).join('\n');
  var b=new Blob([txt],{type:'text/plain;charset=utf-8'}),f=new File([b],'chat-'+chatName(k).replace(/[^\wа-яё]+/gi,'_')+'.txt',{type:'text/plain'});
  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return;}
  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast('Файл сохранён');
@@ -641,7 +724,8 @@ function adminPanel(){
   var cd=h('button','sec','🔑 Сменить семейный код');cd.onclick=function(){var v=prompt('Новый семейный код (от 4 символов). Он нужен для новых входов:');if(v)wsend({type:'adm',act:'code',code:v});};
   var ca=h('button','sec','🧹 Очистить общий чат');ca.onclick=function(){if(confirm('Удалить ВСЕ сообщения общего чата у всех?'))wsend({type:'adm',act:'clear_all'});};
   var x=h('button','sec','Закрыть');x.onclick=function(){o.remove();admRender=null;};
-  nodes.push(cd,ca,x);c.replaceChildren.apply(c,nodes);
+  var gk=h('button','sec','🎞 Ключ поиска GIF (Tenor)');gk.onclick=function(){var v=prompt('API-ключ Tenor (Google Cloud → Tenor API). Пусто — выключить поиск:',gifkey||'');if(v!==null)wsend({type:'adm',act:'gifkey',code:v.trim()});};
+  nodes.push(cd,ca,gk,x);c.replaceChildren.apply(c,nodes);
  }
  admRender=render;render();o.appendChild(c);o.onclick=function(e){if(e.target===o){o.remove();admRender=null;}};document.body.appendChild(o);
 }
@@ -680,7 +764,10 @@ function renderSettings(){
 }
 function renderTabs(){
  document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.t===tab);});
- ['chats','cont','set'].forEach(function(t){$('v'+t).classList.toggle('on',t===tab);});
+ var ORD=['cont','chats','set'],dir=ORD.indexOf(tab)>=ORD.indexOf(prevTab)?'fromR':'fromL',tchg=tab!==prevTab;
+ ['chats','cont','set'].forEach(function(t){var v=$('v'+t);v.classList.toggle('on',t===tab);v.classList.remove('fromL','fromR');if(t===tab&&tchg)v.classList.add(dir);});
+ prevTab=tab;
+ var at=document.querySelector('.tab.on'),ti=$('tind');if(at&&ti){ti.style.left=at.offsetLeft+'px';ti.style.width=at.offsetWidth+'px';}
  var tot=0;chatKeys().forEach(function(k){if(k!==String(me)&&mutes.indexOf(k)<0)tot+=unread(k);});
  var bd=$('tbd');bd.textContent=tot>99?'99+':tot;bd.classList.toggle('hidden',!tot);
  document.title=(tot?'('+tot+') ':'')+'Фамиграм';
@@ -696,10 +783,10 @@ function jump(id){var t=$('msgs').querySelector('[data-id="'+id+'"]');if(!t)retu
 function renderChat(){
  var box=$('msgs'),chat=$('chat');
  chat.classList.toggle('selmode',selMode);
- if(!cur){$('ct').textContent='';$('cs').textContent='';$('cav').replaceChildren();form.classList.add('hidden');$('ebar').classList.add('hidden');$('rbar').classList.add('hidden');$('pinbar').classList.add('hidden');box.replaceChildren(h('div','s','Выберите чат слева'));box.dataset.k='';return;}
+ if(!cur){$('ct').textContent='';$('cs').textContent='';$('cav').replaceChildren();form.classList.add('hidden');$('ebar').classList.add('hidden');$('rbar').classList.add('hidden');$('pinbar').classList.add('hidden');kbOpen=false;$('kb').classList.remove('open');$('kbb').classList.remove('on');box.replaceChildren(h('div','s','Выберите чат слева'));box.dataset.k='';return;}
  $('ct').textContent=chatName(cur);$('cav').replaceChildren(chatAv(cur,38));form.classList.remove('hidden');
  var cs='';if(cur==='all')cs=Object.keys(users).length+' чел.';else if(isG(cur)){var gg=groups[cur.slice(1)];cs=gg?gg.members.length+' участн.':'';}else if(cur===String(me))cs='Заметки для себя';else cs=online[cur]?'в сети':'';
- $('cs').textContent=cs;$('cs').style.color=cs==='в сети'?'var(--accent)':'';
+ var tpl=typingOf(cur);if(tpl.length){$('cs').replaceChildren(typEl(cur,tpl));$('cs').style.color='var(--accent)';}else{$('cs').textContent=cs;$('cs').style.color=cs==='в сети'?'var(--accent)':'';}
  var list=msgsOf(cur);
  var pm=list.filter(function(m){return m.pinned;}).pop(),pb=$('pinbar');
  if(pm){pb.classList.remove('hidden');pb.firstChild.textContent='📌 '+snip(pm).slice(0,70);pb.onclick=function(){jump(pm.id);};}else pb.classList.add('hidden');
@@ -709,7 +796,7 @@ function renderChat(){
  var near=box.scrollHeight-box.scrollTop-box.clientHeight<160||!wasSame,nodes=[];
  list.forEach(function(m){
   var isNew=wasSame&&!shown[m.id];shown[m.id]=1;if(isNew)hasNew=true;
-  var w=h('div','mw'+(m.f===me?' me':'')+(hl===m.id?' hl':'')+(isNew?' pop':'')+(sel[m.id]?' sel':''));w.dataset.id=m.id;
+  var w=h('div','mw'+(m.f===me?' me':'')+(hl===m.id?' hl':'')+(isNew?' pop':'')+(sel[m.id]?' sel':'')+(m.stk?' stkm':''));w.dataset.id=m.id;
   if(grpc&&m.f!==me){var mav=avatar(m.f,30);mav.style.cursor='pointer';mav.onclick=function(e){e.stopPropagation();userCard(m.f);};w.appendChild(mav);}
   var el=h('div','m');
   if(grpc&&m.f!==me)el.appendChild(h('div','n',nm(m.f)));
@@ -718,8 +805,9 @@ function renderChat(){
   if(m.img&&/^data:image\//.test(m.img)){var im=document.createElement('img');im.src=m.img;im.onload=function(){if(near)box.scrollTop=box.scrollHeight;};im.onclick=function(e){if(selMode)return;e.stopPropagation();lightbox(m.img);};el.appendChild(im);}
   else if(m.hi)el.appendChild(h('div','','📷 Фото'));
   if(m.text)el.appendChild(h('div','',m.text));
+  if(m.stk)el.appendChild(h('div','stk a-'+stkAnim(m.stk)+(isNew?' play':''),m.stk));
   var rk=Object.keys(m.rx||{});if(!rk.length)rxSig[m.id]='{}';
-  if(rk.length){var sig=JSON.stringify(m.rx),chg=wasSame&&rxSig[m.id]!==undefined&&rxSig[m.id]!==sig;rxSig[m.id]=sig;var rr=h('div','rxs'+(chg?' rxp':''));rk.forEach(function(e){var a=m.rx[e];var b=h('button','rx'+(a.indexOf(me)>-1?' me':''),e+' '+a.length);b.onclick=function(ev){ev.stopPropagation();wsend({type:'react',id:m.id,e:e});};rr.appendChild(b);});el.appendChild(rr);}
+  if(rk.length){var sig=JSON.stringify(m.rx),chg=wasSame&&rxSig[m.id]!==undefined&&rxSig[m.id]!==sig;rxSig[m.id]=sig;var rr=h('div','rxs'+(chg?' rxp':''));rk.forEach(function(e){var a=m.rx[e];var b=h('button','rx'+(a.indexOf(me)>-1?' me':''),e+' '+a.length);b.onclick=function(ev){ev.stopPropagation();wsend({type:'react',id:m.id,e:e});burst(e,ev.clientX,ev.clientY);};rr.appendChild(b);});el.appendChild(rr);}
   var t=h('div','t',(m.pinned?'📌 ':'')+(m.ed?'изм. ':'')+hm(m.ts));var tk=tick(m);if(tk)t.appendChild(tk);el.appendChild(t);
   el.onclick=function(){if(selMode)togSel(m.id);else sheet(m,w);};w.appendChild(el);nodes.push(w);
  });
@@ -736,7 +824,7 @@ function draw(){
  if(tab==='chats')renderChats();else if(tab==='cont')renderContacts();else renderSettings();
  saveCache();
 }
-function openChat(k){if(!cur)history.pushState({c:1},'');cur=k;tab='chats';stopEdit();replyId=null;exitSel(true);draw();if(window.innerWidth>=800&&!hl)input.focus();}
+function openChat(k){if(!cur)history.pushState({c:1},'');cur=k;tab='chats';if(kbOpen)toggleKb();stopEdit();replyId=null;exitSel(true);draw();if(window.innerWidth>=800&&!hl)input.focus();}
 $('back').onclick=function(){if(history.state&&history.state.c)history.back();else{cur=null;draw();}};
 window.addEventListener('popstate',function(){cur=null;exitSel(true);draw();});
 var hiddenAt=0;
@@ -760,7 +848,7 @@ function send(d){if(!sendK(cur,d))alert('Нет связи, попробуйте
 function fwdPick(list){
  var o=h('div','ov'),c=h('div','card');c.appendChild(h('b','','Переслать в…'));
  chatKeys().forEach(function(k){var r=h('div','row');r.appendChild(chatAv(k,38));r.appendChild(h('b','',chatName(k)));
-  r.onclick=function(){o.remove();var n=0;list.forEach(function(m){if(!m.text&&!m.img)return;n++;sendK(k,{text:m.text||'',img:m.img||null,fw:m.fw||nm(m.f)});});exitSel(true);toast(n?'Переслано':'Нечего пересылать');openChat(k);};c.appendChild(r);});
+  r.onclick=function(){o.remove();var n=0;list.forEach(function(m){if(!m.text&&!m.img&&!m.stk)return;n++;sendK(k,{text:m.text||'',img:m.img||null,stk:m.stk||undefined,fw:m.fw||nm(m.f)});});exitSel(true);toast(n?'Переслано':'Нечего пересылать');openChat(k);};c.appendChild(r);});
  var x=h('button','sec','Отмена');x.onclick=function(){o.remove();};c.appendChild(x);
  o.appendChild(c);o.onclick=function(e){if(e.target===o)o.remove();};document.body.appendChild(o);
 }
@@ -777,20 +865,20 @@ function savePhoto(m){
 /* ---- message menu (like Telegram) ---- */
 function sheet(m,src){
  var o=h('div','cm'),own=m.f===me;
- function close(){o.remove();}
+ function close(){o.classList.add('out');setTimeout(function(){o.remove();},170);}
  function vhh(){return window.visualViewport?visualViewport.height:window.innerHeight;}
  var rb=h('div','rbar');
- function react(e){wsend({type:'react',id:m.id,e:e});close();}
+ function react(e){wsend({type:'react',id:m.id,e:e});burst(e,r.left+r.width/2,r.top+r.height/2);close();}
  function bar(full){
   rb.className='rbar'+(full?' big':'');rb.replaceChildren();
-  (full?EMO:EMO.slice(0,7)).forEach(function(e){var b=h('button','',e);b.onclick=function(){react(e);};rb.appendChild(b);});
+  (full?EMO:EMO.slice(0,7)).forEach(function(e,i){var b=h('button','',e);b.style.animationDelay=(i*25)+'ms';b.onclick=function(){react(e);};rb.appendChild(b);});
   if(!full){var ch=h('button','chev','⌄');ch.onclick=function(){bar(true);place();};rb.appendChild(ch);}
  }
  bar(false);
  var mn=h('div','cmenu');
  var hd=h('div','mi hd');var ok=readOk(m);if(ok!==null){var ti=h('span');ti.innerHTML=IC.chk;hd.appendChild(ti.firstChild);}
  hd.appendChild(h('span','',dayWord(m.ts)+' в '+hm(m.ts)));mn.appendChild(hd);mn.appendChild(h('div','sep'));
- function item(ic,label,fn,cls){var i=h('div','mi'+(cls?' '+cls:''));var s=h('span');s.innerHTML=IC[ic];i.appendChild(s.firstChild);i.appendChild(h('span','',label));i.onclick=function(){close();fn();};mn.appendChild(i);}
+ function item(ic,label,fn,cls){var i=h('div','mi'+(cls?' '+cls:''));i.style.animationDelay=(mn.childNodes.length*22)+'ms';var s=h('span');s.innerHTML=IC[ic];i.appendChild(s.firstChild);i.appendChild(h('span','',label));i.onclick=function(){close();fn();};mn.appendChild(i);}
  item('reply','Ответить',function(){replyTo(m);});
  if(m.text)item('copy','Скопировать',function(){try{navigator.clipboard.writeText(m.text);toast('Скопировано');}catch(e){}});
  if(m.img)item('save','Сохранить фото',function(){savePhoto(m);});
@@ -873,8 +961,165 @@ input.addEventListener('input',function(){input.style.height='auto';input.style.
 input.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&window.innerWidth>=800){e.preventDefault();form.dispatchEvent(new Event('submit',{cancelable:true}));}});
 $('pb').onclick=function(){$('file').click();};
 $('file').onchange=function(){var f=this.files&&this.files[0];this.value='';if(!f)return;
+ if(f.type==='image/gif'){if(f.size>330000){toast('GIF больше 330 КБ отправить нельзя');return;}var fr=new FileReader();fr.onload=function(){var o={img:fr.result,text:''};if(replyId){o.re=replyId;replyId=null;}send(o);};fr.readAsDataURL(f);return;}
  pic(f,function(im){var s=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);var q=0.7,d=c.toDataURL('image/jpeg',q);while(d.length>300000&&q>0.2){q-=0.1;d=c.toDataURL('image/jpeg',q);}var o={img:d,text:''};if(replyId){o.re=replyId;replyId=null;}send(o);});};
+
+/* ---- stickers, GIF, keyboard panel ---- */
+var STK=[
+ ['😀','Смайлы','😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😇 🥰 😍 🤩 😘 😋 😛 😜 🤪 😎 🤓 🥳 😏'],
+ ['😢','Эмоции','😢 😭 😤 😠 😡 🤬 😱 😨 😰 😥 😓 🤔 🤨 😐 😑 😶 🙄 😬 😴 🤤 🤒 🤕 🤯 🥵 🥶 😳 🥺'],
+ ['❤️','Любовь','❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💌 😻 💏 💑 🌹 😘 🫶'],
+ ['👍','Жесты','👍 👎 👌 ✌️ 🤞 🤟 🤘 🤙 👋 🙌 👏 🙏 🤝 💪 👊 ✊ 🫶 👀 🫡 🤌 🖐️ ☝️ 👆 👇 👉 👈'],
+ ['🐶','Животные','🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐔 🐧 🐦 🦄 🐝 🦋 🐢 🐙 🐬 🐳'],
+ ['🍕','Еда','🍕 🍔 🍟 🌭 🍿 🍩 🍪 🎂 🍰 🧁 🍫 🍬 🍭 🍎 🍌 🍓 🍉 🍇 🥑 🌮 🍣 🍜 ☕ 🍺 🥂 🍷'],
+ ['🎉','Праздник','🎉 🎊 🎈 🎁 🎂 🥳 🎄 🎅 🤶 ⛄ ❄️ 🎆 🎇 ✨ 🔥 💥 🌟 ⭐ 🏆 🥇 🎶 🎵 🍾'],
+ ['🚀','Разное','🚗 🚕 🏎️ ✈️ 🚀 🚲 ⚽ 🏀 🎮 🕹️ 🎧 📱 💻 📸 💡 💰 💎 🌈 ☀️ 🌙 ⚡ 🔔 🎯 🧩']
+];
+var STKL=STK.map(function(c){return c[2].split(' ');});
+var ANI=['bounce','wiggle','pulse','float','tada','swing'];
+function stkAnim(e){var s=0;for(var i=0;i<e.length;i++)s+=e.charCodeAt(i);return ANI[s%ANI.length];}
+function jl(k){try{return JSON.parse(lg(k,'[]'));}catch(e){return [];}}
+function recents(){return jl('stkrec');}
+function favs(){return jl('stkfav');}
+function addRecent(e){var r=recents().filter(function(x){return x!==e;});r.unshift(e);ls('stkrec',JSON.stringify(r.slice(0,24)));}
+function toggleFav(e){var f=favs(),i=f.indexOf(e);if(i>-1)f.splice(i,1);else f.unshift(e);ls('stkfav',JSON.stringify(f.slice(0,60)));return i<0;}
+
+function burst(e,x,y){
+ for(var i=0;i<8;i++){
+  var s=h('span','burst',e),a=(Math.random()-.5)*2.2;
+  s.style.cssText='left:'+x+'px;top:'+y+'px;--dx:'+Math.round(Math.sin(a)*90)+'px;--dy:'+(-70-Math.round(Math.random()*110))+'px;--rot:'+Math.round((Math.random()-.5)*80)+'deg;animation-delay:'+(i*35)+'ms;font-size:'+(20+Math.round(Math.random()*14))+'px';
+  document.body.appendChild(s);(function(n){setTimeout(function(){n.remove();},1400);})(s);
+ }
+}
+function typSet(k,u){typing[k+'|'+u]=Date.now()+4200;draw();setTimeout(draw,4300);}
+function typingOf(k){var now=Date.now(),r=[];Object.keys(typing).forEach(function(x){var p=x.split('|');if(p[0]===k&&typing[x]>now)r.push(Number(p[1]));});return r;}
+function typEl(k,ids){
+ var s=h('span','typ'),grp=k==='all'||isG(k);
+ s.appendChild(document.createTextNode((grp?ids.map(function(i){return nm(i);}).join(', ')+' ':'')+'печатает'));
+ var d=h('span','tdots');d.appendChild(h('i'));d.appendChild(h('i'));d.appendChild(h('i'));s.appendChild(d);return s;
+}
+input.addEventListener('input',function(){if(cur&&cur!==String(me)&&input.value&&Date.now()-lastTyp>2500){lastTyp=Date.now();wsend({type:'typing',k:cur});}});
+
+function toggleKb(){
+ kbOpen=!kbOpen;$('kb').classList.toggle('open',kbOpen);$('kbb').classList.toggle('on',kbOpen);
+ if(kbOpen){input.blur();kbBuild();}
+}
+$('kbb').onclick=toggleKb;
+input.addEventListener('focus',function(){if(kbOpen)toggleKb();});
+function kbBuild(){
+ var kb=$('kb');kb.replaceChildren();
+ var bar=h('div','kbt');bar.appendChild(h('i','kbi'));
+ [['stk','Стикеры'],['gif','GIF'],['emo','Эмодзи']].forEach(function(x){var b=h('button','',x[1]);b.dataset.t=x[0];b.onclick=function(){if(kbTab===x[0])return;kbTab=x[0];kbPaint(true);};bar.appendChild(b);});
+ kb.appendChild(bar);kb.appendChild(h('div','kbb2'));
+ kbPaint(false);setTimeout(kbInd,40);
+}
+function kbInd(){var bar=$('kb').firstChild;if(!bar||!bar.querySelector)return;var a=bar.querySelector('button.on'),i=bar.firstChild;if(a&&i){i.style.left=a.offsetLeft+'px';i.style.width=a.offsetWidth+'px';}}
+function kbPaint(anim){
+ var kb=$('kb'),bar=kb.firstChild,body=kb.lastChild;if(!bar||bar===body)return;
+ Array.prototype.forEach.call(bar.querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.t===kbTab);});
+ kbInd();
+ body.classList.remove('swap');if(anim){void body.offsetWidth;body.classList.add('swap');}
+ if(kbTab==='gif')paintGif(body);else paintStk(body,kbTab==='emo');
+}
+function paintStk(body,emo){
+ var strip=h('div','kcs'),grid=h('div','kgr'+(emo?' emo':'')),cats=emo?[]:[['fav','⭐'],['recent','🕘']];
+ STK.forEach(function(c,i){cats.push([String(i),c[0]]);});
+ if(emo&&(kbCatE==='fav'||kbCatE==='recent'))kbCatE='0';
+ function cat(){return emo?kbCatE:kbCat;}
+ function fill(){
+  Array.prototype.forEach.call(strip.childNodes,function(b){b.classList.toggle('on',b.dataset.c===cat());});
+  var c=cat(),list=c==='fav'?favs():c==='recent'?recents():(STKL[Number(c)]||[]);
+  grid.classList.remove('swap');void grid.offsetWidth;grid.classList.add('swap');
+  if(!list.length)grid.replaceChildren(h('div','s',c==='fav'?'Удерживайте стикер, чтобы добавить в избранное':'Здесь появятся недавние стикеры'));
+  else grid.replaceChildren.apply(grid,list.map(function(e){return emo?emoCell(e):stkCell(e);}));
+  grid.scrollTop=0;
+ }
+ cats.forEach(function(c){var b=h('button','',c[1]);b.dataset.c=c[0];b.onclick=function(){if(emo)kbCatE=c[0];else kbCat=c[0];fill();};strip.appendChild(b);});
+ body.replaceChildren(strip,grid);fill();
+}
+function stkCell(e){
+ var d=h('div','kc',e),tm=null,lp=false;
+ d.addEventListener('touchstart',function(){lp=false;tm=setTimeout(function(){lp=true;stkPreview(e);},450);},{passive:true});
+ ['touchend','touchmove','touchcancel'].forEach(function(ev){d.addEventListener(ev,function(){clearTimeout(tm);},{passive:true});});
+ d.addEventListener('contextmenu',function(ev){ev.preventDefault();stkPreview(e);});
+ d.onclick=function(ev){if(lp){lp=false;return;}d.classList.remove('hit');void d.offsetWidth;d.classList.add('hit');sendSticker(e,ev.clientX,ev.clientY);};
+ return d;
+}
+function emoCell(e){var d=h('div','kc sm',e);d.onclick=function(){input.value+=e;input.dispatchEvent(new Event('input'));};return d;}
+function sendSticker(e,x,y){
+ var d={stk:e};if(replyId){d.re=replyId;replyId=null;}
+ send(d);addRecent(e);if(navigator.vibrate){try{navigator.vibrate(8);}catch(z){}}burst(e,x,y);
+}
+function stkPreview(e){
+ var o=h('div','ov'),c=h('div','card');c.appendChild(h('div','stk big loop a-'+stkAnim(e),e));
+ var sb=h('button','go','Отправить');sb.style.cssText='width:100%;padding:12px;border:0;border-radius:14px;background:var(--accent);color:#fff';
+ sb.onclick=function(){o.remove();sendSticker(e,window.innerWidth/2,window.innerHeight/2);};
+ var fb=h('button','sec',favs().indexOf(e)>-1?'★ Убрать из избранного':'☆ В избранное');
+ fb.onclick=function(){var on=toggleFav(e);fb.textContent=on?'★ Убрать из избранного':'☆ В избранное';toast(on?'Добавлено в избранное':'Убрано из избранного');if(kbOpen&&kbTab==='stk'&&kbCat==='fav')kbPaint(false);};
+ var x=h('button','sec','Закрыть');x.onclick=function(){o.remove();};
+ c.appendChild(sb);c.appendChild(fb);c.appendChild(x);o.appendChild(c);o.onclick=closeOv(o);document.body.appendChild(o);
+}
+function gifUrl(id){return '/api/gif/'+id+'?t='+encodeURIComponent(token);}
+function paintGif(body){
+ var top=h('div','gtop'),q=document.createElement('input');q.type='search';q.placeholder=gifkey?'Поиск GIF в интернете':'Семейная коллекция GIF';q.disabled=!gifkey;q.autocomplete='off';
+ var lab=h('div','glab','Семейная коллекция'),grid=h('div','ggr'),qt=null;
+ top.appendChild(q);body.replaceChildren(top,lab,grid);
+ function showLib(){
+  lab.textContent='Семейная коллекция';
+  var add=h('div','gc add','+');add.onclick=function(){$('gf').click();};
+  var cells=[add].concat(gifs.map(function(g){var c=h('div','gc'),im=document.createElement('img');im.loading='lazy';im.src=gifUrl(g.id);c.appendChild(im);c.onclick=function(){gifPreview({src:gifUrl(g.id),lib:g});};return c;}));
+  if(!gifs.length)cells.push(h('div','s','Пока пусто. Нажмите «+», чтобы добавить GIF с телефона.'));
+  grid.replaceChildren.apply(grid,cells);
+ }
+ function showRes(list){
+  lab.textContent='Результаты';
+  if(list===null){grid.replaceChildren(h('div','s','Не удалось загрузить. Проверьте ключ и связь.'));return;}
+  if(!list.length){grid.replaceChildren(h('div','s','Ничего не найдено'));return;}
+  grid.replaceChildren.apply(grid,list.map(function(u){var c=h('div','gc'),im=document.createElement('img');im.loading='lazy';im.src=u;c.appendChild(im);c.onclick=function(){gifPreview({src:u});};return c;}));
+ }
+ q.oninput=function(){
+  clearTimeout(qt);var v=q.value.trim();if(!v){showLib();return;}
+  qt=setTimeout(function(){
+   fetch('https://tenor.googleapis.com/v2/search?q='+encodeURIComponent(v)+'&key='+encodeURIComponent(gifkey)+'&client_key=famigram&limit=24&media_filter=tinygif')
+   .then(function(r){return r.json();})
+   .then(function(j){showRes((j.results||[]).map(function(x){return x.media_formats&&x.media_formats.tinygif&&x.media_formats.tinygif.url;}).filter(Boolean));})
+   .catch(function(){showRes(null);});
+  },400);
+ };
+ showLib();
+}
+function gifPreview(o){
+ var ov=h('div','ov'),c=h('div','card'),im=document.createElement('img');im.src=o.src;im.className='gpv';c.appendChild(im);
+ function data(cb){
+  fetch(o.src).then(function(r){return r.blob();}).then(function(b){
+   if(b.size>330000){toast('GIF слишком большой (больше 330 КБ)');return;}
+   var fr=new FileReader();fr.onload=function(){cb(fr.result);};fr.readAsDataURL(b);
+  }).catch(function(){toast('Не удалось загрузить GIF');});
+ }
+ var sb=h('button','go','Отправить');sb.style.cssText='width:100%;padding:12px;border:0;border-radius:14px;background:var(--accent);color:#fff;margin-top:8px';
+ sb.onclick=function(){data(function(d){var m={img:d,text:''};if(replyId){m.re=replyId;replyId=null;}ov.remove();send(m);});};
+ c.appendChild(sb);
+ if(!o.lib){var ad=h('button','sec','＋ В семейную коллекцию');ad.onclick=function(){data(function(d){wsend({type:'gif_add',img:d});toast('Добавлено в коллекцию');});};c.appendChild(ad);}
+ if(o.lib&&(o.lib.u===me||isAdmin)){var dl=h('button','sec','🗑 Удалить из коллекции');dl.style.color='#e5484d';dl.onclick=function(){ov.remove();if(confirm('Удалить GIF из коллекции?'))wsend({type:'gif_del',id:o.lib.id});};c.appendChild(dl);}
+ var x=h('button','sec','Закрыть');x.onclick=function(){ov.remove();};c.appendChild(x);
+ ov.appendChild(c);ov.onclick=closeOv(ov);document.body.appendChild(ov);
+}
+$('gf').onchange=function(){
+ var f=this.files&&this.files[0];this.value='';if(!f)return;
+ if(f.size>330000){toast('GIF должен быть меньше 330 КБ');return;}
+ var fr=new FileReader();fr.onload=function(){wsend({type:'gif_add',img:fr.result});toast('GIF добавлен в коллекцию');};fr.readAsDataURL(f);
+};
+
+/* ---- ripple on press ---- */
+document.addEventListener('pointerdown',function(e){
+ var t=e.target.closest&&e.target.closest('.pill,.si,.row,.sec,.go2,.mi,.tab,.kc,.go');
+ if(!t||t.disabled)return;
+ var r=t.getBoundingClientRect(),d=Math.max(r.width,r.height)*1.2,s=h('span','rip');
+ s.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';
+ t.classList.add('rpl');t.appendChild(s);setTimeout(function(){s.remove();},650);
+});
+window.addEventListener('resize',function(){var at=document.querySelector('.tab.on'),ti=$('tind');if(at&&ti){ti.style.left=at.offsetLeft+'px';ti.style.width=at.offsetWidth+'px';}kbInd();});
 
 /* ---- install screen ---- */
 var dp=null;
@@ -912,13 +1157,13 @@ function connect(){
  var s=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/?t='+encodeURIComponent(token));ws=s;
  s.onopen=function(){$('net').classList.add('hidden');s.send(JSON.stringify({type:'vis',v:!document.hidden}));};
  s.onmessage=function(e){var d=JSON.parse(e.data);
-  if(d.type==='init'){me=d.me;users={};d.users.forEach(function(u){users[u.id]=u;});groups={};d.groups.forEach(function(g){groups[g.id]=g;});pins=d.pins;clr=d.clr;msgs=d.msgs;mutes=d.mutes||[];stories=d.stories||[];hideOnline=!!(d.prefs&&d.prefs.hide);isAdmin=!!(d.prefs&&d.prefs.admin);rd={};lastRead={};
+  if(d.type==='init'){me=d.me;users={};d.users.forEach(function(u){users[u.id]=u;});groups={};d.groups.forEach(function(g){groups[g.id]=g;});pins=d.pins;clr=d.clr;msgs=d.msgs;mutes=d.mutes||[];stories=d.stories||[];gifs=d.gifs||[];gifkey=d.gifkey||'';hideOnline=!!(d.prefs&&d.prefs.hide);isAdmin=!!(d.prefs&&d.prefs.admin);rd={};lastRead={};
    d.reads.forEach(function(r){setRd(r.k,r.u,r.ts);});
    ready=true;document.body.classList.remove('auth');
    var c=new URLSearchParams(location.search).get('c');if(c&&!cur){cur=c;history.replaceState(null,'','/');}
    var first=!window.__inst;window.__inst=1;draw();if(first){if(!lg('tour',''))showTour(maybeInstall);else maybeInstall();}enablePush(false).catch(function(){});}
   else if(d.type==='user'){users[d.u.id]=d.u;draw();}
-  else if(d.type==='msg'){if(byId(d.m.id))return;msgs.push(d.m);draw();}
+  else if(d.type==='msg'){if(byId(d.m.id))return;msgs.push(d.m);delete typing[ck(d.m)+'|'+d.m.f];draw();}
   else if(d.type==='upd'){upd(d.m);draw();}
   else if(d.type==='pm'){d.off.forEach(function(i){upd({id:i,pinned:false});});if(d.on)upd({id:d.on,pinned:true});draw();}
   else if(d.type==='del'){msgs=msgs.filter(function(x){return x.id!==d.id;});delete sel[d.id];draw();}
@@ -936,6 +1181,10 @@ function connect(){
   else if(d.type==='err'){toast(d.msg);}
   else if(d.type==='ugone'){delete users[d.id];draw();}
   else if(d.type==='allcleared'){msgs=msgs.filter(function(m){return m.g||m.t!==null;});draw();}
+  else if(d.type==='gif'){gifs.unshift(d.g);if(kbOpen&&kbTab==='gif')kbPaint(false);}
+  else if(d.type==='gifgone'){gifs=gifs.filter(function(x){return x.id!==d.id;});if(kbOpen&&kbTab==='gif')kbPaint(false);}
+  else if(d.type==='gifkey'){gifkey=d.key||'';if(kbOpen&&kbTab==='gif')kbPaint(false);}
+  else if(d.type==='typing'){typSet(d.k,d.u);}
   else if(d.type==='sres'){if(d.q===sq){sres=d.rows.filter(function(m){return m.ts>(clr[ck(m)]||0);});renderChats();}}};
  s.onclose=function(e){ws=null;if(e.code===4003){logout('Вы заблокированы администратором');return;}if(e.code===4001){logout('Войдите заново');return;}if(ready)$('net').classList.remove('hidden');setTimeout(connect,2000);};
 }

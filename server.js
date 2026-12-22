@@ -71,6 +71,18 @@ app.get('/api/story/:id', async (req, res) => {
   } catch (e) { res.status(500).end(); }
 });
 
+app.get('/api/gif/:id', async (req, res) => {
+  try {
+    const u = (await pool.query('select id from users where token=$1 and not banned', [String(req.query.t || '')])).rows[0];
+    if (!u) return res.status(401).end();
+    const s = (await pool.query('select img from gifs where id=$1', [Number(req.params.id)])).rows[0];
+    if (!s) return res.status(404).end();
+    const m = /^data:(image\/[a-z+]+);base64,(.*)$/.exec(s.img);
+    if (!m) return res.status(404).end();
+    res.type(m[1]).set('Cache-Control', 'private,max-age=604800').send(Buffer.from(m[2], 'base64'));
+  } catch (e) { res.status(500).end(); }
+});
+
 app.post('/api/push', async (req, res) => {
   try {
     const u = (await pool.query('select id from users where token=$1', [String(req.body.token || '')])).rows[0];
@@ -86,7 +98,7 @@ async function notify(m, senderName) {
   try {
     if (!m.g && m.t === m.f) return;
     let targets, payload;
-    const body = m.text ? m.text.slice(0, 120) : '📷 Фото';
+    const body = m.stk ? m.stk + ' Стикер' : (m.text ? m.text.slice(0, 120) : '📷 Фото');
     if (m.g) {
       const g = (await pool.query('select name, members from groups where id=$1', [m.g])).rows[0];
       if (!g) return;
@@ -139,7 +151,7 @@ wss.on('connection', async (ws, req) => {
     ws.on('close', () => { clients.delete(ws); setTimeout(pushOnline, 300); });
     const users = (await pool.query('select id, name, avatar, bio from users order by id')).rows;
     const msgs = (await pool.query(
-      `select * from (select id, from_id f, to_id t, gid g, text, img, ts, rx, ed, re, fw, pinned from messages
+      `select * from (select id, from_id f, to_id t, gid g, text, img, ts, rx, ed, re, fw, pinned, stk from messages
         where ${VIS} order by ts desc limit 400) x order by ts`, [u.id])).rows;
     const reads = (await pool.query(`select user_id u, chat k, ts from reads where user_id<>$1 and (chat='all' or chat=$2 or chat in (select 'g'||id::text from groups where $1=any(members)))`, [u.id, String(u.id)])).rows;
     const groups = (await pool.query('select id, name, owner, members from groups where $1=any(members) order by id', [u.id])).rows;
@@ -148,7 +160,9 @@ wss.on('connection', async (ws, req) => {
     (await pool.query('select chat, ts from cleared where user_id=$1', [u.id])).rows.forEach(r => { clr[r.chat] = r.ts; });
     const mutes = (await pool.query('select chat from mutes where user_id=$1', [u.id])).rows.map(r => r.chat);
     const stories = (await pool.query(`select s.id, s.user_id u, s.text, s.ts, coalesce((select array_agg(v.user_id) from story_views v where v.story_id=s.id), '{}') v from stories s where s.ts>$1 order by s.ts`, [Date.now() - 864e5])).rows;
-    ws.send(JSON.stringify({ type: 'init', me: u.id, users, msgs, reads, groups, pins, clr, mutes, stories, prefs: { hide: !!u.hide_online, admin: !!u.admin } }));
+    const gifs = (await pool.query('select id, user_id u, ts from gifs order by ts desc limit 80')).rows;
+    const gk = (await pool.query("select v from kv where k='gifkey'")).rows[0];
+    ws.send(JSON.stringify({ type: 'init', me: u.id, users, msgs, reads, groups, pins, clr, mutes, stories, gifs, gifkey: gk ? gk.v : '', prefs: { hide: !!u.hide_online, admin: !!u.admin } }));
     pushOnline();
     if (u.admin) pushAdmin();
 
@@ -218,6 +232,12 @@ wss.on('connection', async (ws, req) => {
             await pool.query("insert into kv(k,v) values('code',$1) on conflict(k) do update set v=$1", [c]);
             return ws.send(JSON.stringify({ type: 'err', msg: 'Семейный код изменён' }));
           }
+          if (act === 'gifkey') {
+            const c = String(d.code || '').trim().slice(0, 200);
+            await pool.query("insert into kv(k,v) values('gifkey',$1) on conflict(k) do update set v=$1", [c]);
+            broadcast({ type: 'gifkey', key: c });
+            return ws.send(JSON.stringify({ type: 'err', msg: c ? 'Ключ GIF сохранён' : 'Поиск GIF выключен' }));
+          }
           const tg = (await pool.query('select id, admin from users where id=$1', [uid])).rows[0];
           if (!tg || tg.admin || tg.id === u.id) return ws.send(JSON.stringify({ type: 'err', msg: 'Это действие недоступно для администратора' }));
           if (act === 'ban' || act === 'unban') {
@@ -232,6 +252,27 @@ wss.on('connection', async (ws, req) => {
             broadcast({ type: 'ugone', id: uid });
           }
           return pushAdmin();
+        }
+        if (d.type === 'typing') {
+          const k = String(d.k);
+          if (!/^(all|g?\d+)$/.test(k)) return;
+          let allow, kk = k;
+          if (k === 'all') allow = id => id !== u.id;
+          else if (k[0] === 'g') { const ms = await members(Number(k.slice(1))); if (!ms.includes(u.id)) return; allow = id => id !== u.id && ms.includes(id); }
+          else { if (Number(k) === u.id) return; allow = id => id === Number(k); kk = String(u.id); }
+          return broadcast({ type: 'typing', u: u.id, k: kk }, allow);
+        }
+        if (d.type === 'gif_add') {
+          const img = typeof d.img === 'string' && d.img.startsWith('data:image/gif') && d.img.length < 450000 ? d.img : null;
+          if (!img) return ws.send(JSON.stringify({ type: 'err', msg: 'Нужен GIF до 330 КБ' }));
+          const r = await pool.query('insert into gifs(user_id,img,ts) values($1,$2,$3) returning id', [u.id, img, Date.now()]);
+          return broadcast({ type: 'gif', g: { id: r.rows[0].id, u: u.id, ts: Date.now() } });
+        }
+        if (d.type === 'gif_del') {
+          const s = (await pool.query('select id, user_id from gifs where id=$1', [Number(d.id)])).rows[0];
+          if (!s || (s.user_id !== u.id && !ws.isAdmin)) return;
+          await pool.query('delete from gifs where id=$1', [s.id]);
+          return broadcast({ type: 'gifgone', id: s.id });
         }
         if (d.type === 'read') {
           const k = String(d.k), ts = Number(d.ts);
@@ -321,13 +362,14 @@ wss.on('connection', async (ws, req) => {
         const re = d.re ? Number(d.re) : null, fw = d.fw ? String(d.fw).slice(0, 30) : null;
         if (re) { const rr = (await pool.query('select id, from_id, to_id, gid from messages where id=$1', [re])).rows[0]; if (!rr || !(await canSee(rr, u.id))) return; }
         const to = g || d.to === null || d.to === undefined ? null : Number(d.to);
-        if (!text && !img) return;
+        const stk = typeof d.stk === 'string' && d.stk.length > 0 && d.stk.length <= 16 ? d.stk : null;
+        if (!text && !img && !stk) return;
         let gm = null;
         if (g) { gm = await members(g); if (!gm.includes(u.id)) return; }
         if (to !== null && !(await pool.query('select 1 from users where id=$1', [to])).rows.length) return;
         const ts = Date.now();
-        const r = await pool.query('insert into messages(from_id,to_id,gid,text,img,ts,re,fw) values($1,$2,$3,$4,$5,$6,$7,$8) returning id', [u.id, to, g, text, img, ts, re, fw]);
-        const m = { id: r.rows[0].id, f: u.id, t: to, g, text, img, ts, rx: {}, ed: false, re, fw, pinned: false };
+        const r = await pool.query('insert into messages(from_id,to_id,gid,text,img,ts,re,fw,stk) values($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id', [u.id, to, g, text, img, ts, re, fw, stk]);
+        const m = { id: r.rows[0].id, f: u.id, t: to, g, text, img, ts, rx: {}, ed: false, re, fw, pinned: false, stk };
         broadcast({ type: 'msg', m }, id => g ? gm.includes(id) : (to === null || id === u.id || id === to));
         notify(m, u.name);
       } catch (e) { console.error(e); }
@@ -366,6 +408,8 @@ async function init() {
     create table if not exists mutes(user_id int not null, chat text not null, primary key(user_id, chat));
     create table if not exists stories(id serial primary key, user_id int not null, img text not null, text text, ts bigint not null);
     create table if not exists story_views(story_id int not null, user_id int not null, primary key(story_id, user_id));
+    alter table messages add column if not exists stk text;
+    create table if not exists gifs(id serial primary key, user_id int not null, img text not null, ts bigint not null);
     create table if not exists kv(k text primary key, v text not null);`);
   if (process.env.ADMIN_NAME) await pool.query('update users set admin=true where lower(name)=lower($1)', [process.env.ADMIN_NAME]);
   await pool.query('update users set admin=true where id=(select min(id) from users) and not exists(select 1 from users where admin)');
